@@ -89,10 +89,14 @@ export function leerMerval(r: unknown): Merval | null {
 }
 
 /** Sitios oficiales con acceso directo. */
-export const ENLACES = [
+/** Accesos directos a organismos oficiales del Estado (portada). */
+export const ORGANISMOS = [
   { nombre: 'ARCA', detalle: 'Agencia de Recaudación y Control Aduanero', url: 'https://www.arca.gob.ar', dominio: 'arca.gob.ar', color: '#0d4f8b' },
   { nombre: 'AGIP', detalle: 'Rentas de la Ciudad de Buenos Aires', url: 'https://www.agip.gob.ar', dominio: 'agip.gob.ar', color: '#f4b400' },
   { nombre: 'ARBA', detalle: 'Rentas de la Provincia de Buenos Aires', url: 'https://www.arba.gov.ar', dominio: 'arba.gov.ar', color: '#00a3e0' },
+  { nombre: 'ANSES', detalle: 'Administración Nacional de la Seguridad Social', url: 'https://www.anses.gob.ar', dominio: 'anses.gob.ar', color: '#1b4f9c' },
+  { nombre: 'IGJ', detalle: 'Inspección General de Justicia', url: 'https://www.argentina.gob.ar/justicia/igj', dominio: 'argentina.gob.ar', color: '#37bbed' },
+  { nombre: 'BCRA', detalle: 'Banco Central de la República Argentina', url: 'https://www.bcra.gob.ar', dominio: 'bcra.gob.ar', color: '#0a2d5e' },
   { nombre: 'Banco Nación', detalle: 'Banco de la Nación Argentina', url: 'https://www.bna.com.ar', dominio: 'bna.com.ar', color: '#006a4e' },
 ];
 

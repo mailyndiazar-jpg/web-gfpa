@@ -144,7 +144,7 @@ header { flex-wrap: wrap; }
 .inst-pie b { color: #fff; font-size: 15px; } .inst-pie a { color: #fff; }
 .inst-pie small { flex-basis: 100%; color: rgba(255,255,255,.55); }
 @media (max-width: 760px) {
-  .inst-nav a:not(.inst-ingresar) { display: none; }
+  .inst-nav { margin-left: 0; width: 100%; gap: 16px; flex-wrap: wrap; }
   .inst-hero { padding: 56px 0 64px; } .inst-hero h1 { font-size: 30px; }
   .inst-dos { grid-template-columns: 1fr; gap: 24px; }
 }
@@ -256,7 +256,14 @@ header .contador { display: inline-block; margin-left: 6px; background: #f5c26b;
 .tarea-hecha { margin-top: 6px; font-size: 13px; color: #166534; font-weight: 600; }
 .tarea-botones { display: flex; gap: 6px; align-items: flex-start; flex-wrap: wrap; }
 
-/* Botón del portal Imayiro en el menú */
-.inst-nav .inst-imayiro { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.15; padding: 6px 14px; }
-.inst-nav .inst-imayiro b { font-size: 15px; letter-spacing: 1px; }
-.inst-nav .inst-imayiro span { font-size: 11px; font-weight: 500; opacity: .75; }
+/* Portada: columna de organismos oficiales + proveedores de servicios */
+.hero-columna { display: flex; flex-direction: column; gap: 16px; }
+.hero-columna .hero-accesos { gap: 6px; }
+.hero-columna .hero-acceso { padding: 7px 10px; }
+.hero-columna .info-icono { flex-basis: 36px; height: 36px; font-size: 15px; }
+.hero-columna .info-icono img { inset: 5px; width: 26px; height: 26px; }
+.hero-columna .hero-acceso b { font-size: 14px; }
+.hero-columna .hero-acceso small { font-size: 11.5px; }
+.hero-proveedor { padding: 10px 12px !important; }
+.hero-proveedor img { flex: 0 0 84px; width: 84px; height: 92px; object-fit: cover; border-radius: 10px; background: #fff; }
+.hero-proveedor b { font-size: 17px !important; letter-spacing: 1px; }
