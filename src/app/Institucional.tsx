@@ -6,7 +6,7 @@ import { CLIENTES_TIPO, CONTACTO, ESTUDIO, IMAGENES, NOSOTROS, PILARES, PORTADA,
 /*
  * Páginas públicas del estudio (lo que se ve sin haber iniciado sesión), una por pantalla
  * como en la web anterior: Inicio, Nosotros, Servicios y Contacto. Los textos están en src/core/estudio.ts.
- * El acceso al portal Imayiro está en el encabezado, arriba a la derecha (lleva a imayiro.com.ar).
+ * El acceso al portal Imayiro está en la portada, en el cuadro "Proveedores de servicios" (lleva a imayiro.com.ar).
  */
 
 const fondo = (url: string) => ({ backgroundImage: `linear-gradient(rgba(20,28,45,.72), rgba(20,28,45,.82)), url(${url})` });

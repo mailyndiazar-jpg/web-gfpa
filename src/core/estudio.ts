@@ -170,3 +170,8 @@ export const MAPA = 'https://www.google.com/maps?q=Charcas+3036,+Buenos+Aires&ou
 
 /** Portal de clientes (plataforma Imayiro, proyecto aparte). */
 export const PORTAL = { nombre: 'Imayiro', url: 'https://imayiro.com.ar' };
+
+/** Proveedores de servicios que se muestran en la portada, cada uno con su logo (en /public). */
+export const PROVEEDORES = [
+  { nombre: PORTAL.nombre, detalle: 'Compañero contable digital · Portal de clientes', url: PORTAL.url, logo: '/imayiro.png' },
+];

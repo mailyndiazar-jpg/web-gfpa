@@ -1,7 +1,8 @@
-import { ENLACES, pesos, puntos, variacion, type Cotizacion } from '@/core/inicio/mercado';
+import { ORGANISMOS, pesos, puntos, variacion, type Cotizacion } from '@/core/inicio/mercado';
 import { formatoIndicador, type Indicador } from '@/core/inicio/indicadores';
 import { indicadoresDelDia, titularesEconomia } from '@/lib/inicio';
 import { mercadoDelDia } from '@/lib/mercado';
+import { PROVEEDORES } from '@/core/estudio';
 import IconoSitio from './IconoSitio';
 
 /*
@@ -75,23 +76,36 @@ export function PanelCotizaciones({ d }: { d: Datos }) {
   );
 }
 
-/** Columna de la presentación: accesos directos (1/4 de la pantalla). */
+/** Columna de la presentación (1/4 de la pantalla): organismos oficiales y proveedores de servicios. */
 export function PanelAccesos() {
   return (
-    <aside className="hero-panel">
-      <h3>Accesos directos</h3>
-      <div className="hero-accesos">
-        {ENLACES.map((e) => (
-          <a key={e.nombre} href={e.url} target="_blank" rel="noopener noreferrer" className="hero-acceso">
-            <span className="info-icono" style={{ background: e.color }}>
-              {e.nombre.slice(0, 1)}
-              <IconoSitio dominio={e.dominio} />
-            </span>
-            <span><b>{e.nombre}</b><small>{e.detalle}</small></span>
-          </a>
-        ))}
-      </div>
-    </aside>
+    <div className="hero-columna">
+      <aside className="hero-panel">
+        <h3>Organismos oficiales</h3>
+        <div className="hero-accesos">
+          {ORGANISMOS.map((e) => (
+            <a key={e.nombre} href={e.url} target="_blank" rel="noopener noreferrer" className="hero-acceso" title={e.detalle}>
+              <span className="info-icono" style={{ background: e.color }}>
+                {e.nombre.slice(0, 1)}
+                <IconoSitio dominio={e.dominio} />
+              </span>
+              <span><b>{e.nombre}</b><small>{e.detalle}</small></span>
+            </a>
+          ))}
+        </div>
+      </aside>
+      <aside className="hero-panel">
+        <h3>Proveedores de servicios</h3>
+        <div className="hero-accesos">
+          {PROVEEDORES.map((p) => (
+            <a key={p.nombre} href={p.url} target="_blank" rel="noopener noreferrer" className="hero-acceso hero-proveedor">
+              <img src={p.logo} alt={`Logo de ${p.nombre}`} />
+              <span><b>{p.nombre}</b><small>{p.detalle}</small></span>
+            </a>
+          ))}
+        </div>
+      </aside>
+    </div>
   );
 }
 
