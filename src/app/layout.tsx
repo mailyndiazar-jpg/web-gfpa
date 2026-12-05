@@ -1,0 +1,37 @@
+import './globals.css';
+import Link from 'next/link';
+import { ESTUDIO, IMAGENES, MAPA } from '@/core/estudio';
+import MenuPublico from './MenuPublico';
+
+export const metadata = {
+  title: 'GFPA Consultores',
+  description: 'Estudio contable: asesoramiento contable, impositivo, laboral y administrativo para PyMEs, emprendedores y personas desde 2009.',
+};
+
+/** Web institucional de GFPA Consultores. El portal de clientes (Imayiro) es un proyecto aparte: imayiro.com.ar. */
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="es-AR">
+      <body>
+        <header>
+          <Link href="/" className="marca"><img src="/logo-gfpa.png" alt="GFPA Consultores" /></Link>
+          <MenuPublico />
+        </header>
+        <main>{children}</main>
+        <footer className="inst-pie" style={{ backgroundImage: `linear-gradient(rgba(20,28,45,.85), rgba(20,28,45,.92)), url(${IMAGENES.fondoPie})` }}>
+          <div>
+            <b>GFPA CONSULTORES</b>
+            <span>{ESTUDIO.frase}</span>
+          </div>
+          <div>
+            <b>Contactanos</b>
+            <span>{ESTUDIO.direccion}</span>
+            <span>Email: <a href={`mailto:${ESTUDIO.email}`}>{ESTUDIO.email}</a></span>
+          </div>
+          <iframe className="inst-mapa" src={MAPA} title="Mapa de la oficina" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
+          <small>© {ESTUDIO.desde}-{new Date().getFullYear()} Todos los derechos reservados. GFPA CONSULTORES</small>
+        </footer>
+      </body>
+    </html>
+  );
+}

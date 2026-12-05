@@ -1,0 +1,172 @@
+/**
+ * Textos de las páginas públicas del estudio (lo que se ve antes de ingresar al portal).
+ * Son los mismos de la web anterior (gfpaconsultores.com.ar), con solo correcciones de ortografía.
+ * Para cambiar un texto, se edita acá.
+ */
+
+export const ESTUDIO = {
+  nombre: 'GFPA Consultores',
+  lema: 'Estudio contable a la vanguardia de la optimización de procesos',
+  frase: '“Más de 15 años junto a las PyMEs argentinas”',
+  direccion: 'Charcas 3036 3ro D, C.A.B.A. (Recoleta)',
+  telefono: '+54 9 11 5753-9885',
+  whatsapp: 'https://wa.me/5491157539885',
+  email: 'contacto@gfpaconsultores.com.ar',
+  desde: 2009,
+  /** Páginas públicas (se ven sin iniciar sesión). */
+  paginas: [
+    { href: '/', texto: 'Inicio' },
+    { href: '/nosotros', texto: 'Nosotros' },
+    { href: '/servicios', texto: 'Servicios' },
+    { href: '/contacto', texto: 'Contacto' },
+  ],
+};
+
+/** Inicio */
+export const PORTADA = {
+  parrafos: [
+    'Desde 2009 acompañamos a empresarios y empresas en la gestión contable, impositiva, laboral y administrativa.',
+    'Trabajamos con una mirada integral, combinando experiencia profesional, tecnología y planificación para brindar respuestas claras y ayudar a nuestros clientes a tomar mejores decisiones.',
+  ],
+  titulo: 'Lo importante son las soluciones, no los tecnicismos.',
+  intro: 'Analizamos cada situación, anticipamos contingencias y acompañamos a nuestros clientes para que puedan entender dónde están parados, qué alternativas tienen y cuál es el impacto de cada decisión.',
+  contacto: {
+    titulo: 'Contáctanos',
+    texto: 'En menos de 24 horas obtendrás respuesta a tus inquietudes, solicitudes o consultas. Estamos para asesorarte y acompañarte.',
+    boton: 'Contáctanos',
+  },
+};
+
+export const PILARES = [
+  { titulo: 'Asesoramiento integral', parrafos: ['Brindamos asistencia contable, impositiva, laboral y administrativa, adaptándonos a las características y necesidades de cada empresa.'] },
+  { titulo: 'Planificación', parrafos: ['Trabajamos de manera anticipada para detectar oportunidades, reducir contingencias y evitar que las decisiones fiscales se tomen cuando ya es demasiado tarde.'] },
+  { titulo: 'Tecnología y procesos', parrafos: ['Utilizamos herramientas digitales y procesos de trabajo estandarizados para mejorar los tiempos de respuesta, reducir errores y facilitar el intercambio de información con nuestros clientes.'] },
+  { titulo: 'Acompañamiento', parrafos: ['Buscamos construir relaciones de largo plazo.', 'Nuestro objetivo es que cada cliente cuente con un equipo profesional al que pueda recurrir cuando necesita resolver una consulta, analizar una decisión o enfrentar una situación compleja.'] },
+];
+
+export const SECTORES = {
+  titulo: 'Experiencia en distintos sectores',
+  texto: 'A lo largo de nuestra trayectoria hemos trabajado con empresas y profesionales de diferentes actividades, entre ellas:',
+  lista: ['Construcción', 'Gastronomía', 'Energía', 'Automotriz', 'Software', 'Economía del Conocimiento', 'Medicina', 'Servicios Profesionales', 'Seguridad', 'Comercio'],
+};
+
+/** Nosotros */
+export const NOSOTROS = {
+  titulo: 'GFPA Consultores: tu aliado contable estratégico',
+  izquierda: [
+    'En GFPA Consultores acompañamos a PyMEs, empresarios y profesionales en la gestión contable, impositiva y laboral de sus actividades.',
+    'Desde 2009 trabajamos para que nuestros clientes puedan cumplir con sus obligaciones, anticipar contingencias y tomar decisiones con información clara, confiable y oportuna.',
+    'Combinamos experiencia profesional, actualización permanente y herramientas tecnológicas que nos permiten ordenar procesos, reducir errores y brindar respuestas más ágiles.',
+    'Nuestro objetivo es conocer cada negocio, entender su realidad y aportar soluciones concretas que ayuden a gestionarlo con mayor previsibilidad.',
+  ],
+  firma: 'GFPA Consultores – Lo importante son las soluciones, no los tecnicismos.',
+  derecha: [
+    'Brindamos un servicio pensado para empresas y profesionales que necesitan un estudio contable presente en la gestión cotidiana y no solamente al momento de cumplir con un vencimiento.',
+    'Acompañamos desde la planificación fiscal y la organización administrativa hasta las consultas y decisiones que surgen en el día a día, con el objetivo de que cada cliente pueda trabajar con mayor orden y previsibilidad.',
+    'Nuestro equipo combina experiencia, capacitación permanente y herramientas digitales que facilitan el intercambio de información y mejoran los tiempos de respuesta.',
+    'Buscamos construir relaciones profesionales de largo plazo, basadas en la confianza, la responsabilidad y el conocimiento profundo de cada cliente.',
+  ],
+  servicios: {
+    titulo: 'Servicios integrales de GFPA Consultores',
+    lista: [
+      { titulo: 'Contabilidad mensual', texto: 'Llevamos la contabilidad diaria y mensual de tu empresa, ordenando ingresos, gastos y documentación de forma clara. Esto te permite ahorrar tiempo administrativo, reducir errores y contar con información confiable para decidir con tranquilidad.' },
+      { titulo: 'Estados contables y reportes', texto: 'Preparamos balances, estados contables y reportes de gestión listos para bancos, inversores y organismos de control. Ganás transparencia, cumplís con los requisitos formales y mejorás la lectura de la situación financiera de tu negocio.' },
+      { titulo: 'Impuestos para empresas', texto: 'Calculamos y presentamos tus declaraciones juradas de IVA, Ganancias, Ingresos Brutos y otros tributos. Te ayudamos a pagar lo justo, en tiempo y forma, reduciendo riesgos de multas, intereses y fiscalizaciones innecesarias.' },
+      { titulo: 'Impuestos para personas', texto: 'Asesoramos en Ganancias, Bienes Personales y otros impuestos personales, incluyendo inversiones y rentas del exterior. Optimizamos tu carga fiscal dentro del marco legal, evitando sorpresas y mejorando tu planificación financiera.' },
+      { titulo: 'Sueldos y jornales', texto: 'Gestionamos la liquidación mensual de haberes, horas extras, licencias y conceptos especiales para tu equipo. Aseguramos cálculos correctos y recibos en regla, evitando conflictos laborales y ahorrándote tiempo operativo.' },
+      { titulo: 'Cargas sociales y sindicatos', texto: 'Realizamos la liquidación de cargas sociales, sindicatos y ART, controlando vencimientos y cambios normativos. Así mantenés tu empresa al día, reducís riesgos de sanciones y protegés mejor a tus colaboradores.' },
+      { titulo: 'Asesoramiento empresarial', texto: 'Te acompañamos en decisiones clave: elección de estructura legal, crecimiento, costos y rentabilidad. Obtenés una mirada externa profesional que te ayuda a ordenar números, reducir riesgos y mejorar resultados.' },
+      { titulo: 'Planificación financiera y fiscal', texto: 'Diseñamos estrategias simples para organizar tu flujo de fondos, inversiones y obligaciones impositivas. Lográs mayor previsibilidad, mejor uso del dinero disponible y un cumplimiento normativo más ordenado y sostenible.' },
+    ],
+  },
+  forma: {
+    titulo: 'Nuestro equipo y forma de trabajo',
+    izquierda: [
+      'En GFPA Consultores somos un equipo de contadores y asesores que trabaja de manera cercana con cada cliente.',
+      'Combinamos experiencia técnica, actualización permanente y conocimiento del negocio para brindar respuestas claras y acompañar la toma de decisiones con información confiable.',
+      'Nuestra forma de trabajo comienza con un relevamiento de la situación de cada empresa o profesional. A partir de allí definimos prioridades, organizamos las tareas y establecemos un esquema de seguimiento acorde a sus necesidades.',
+      'Mantenemos una comunicación permanente a través de reuniones presenciales o virtuales y herramientas digitales que facilitan el intercambio de información y documentación.',
+      'Cuando corresponde, preparamos reportes e información de gestión para que nuestros clientes puedan comprender mejor su situación contable, fiscal y financiera.',
+      'Trabajamos bajo tres principios fundamentales: responsabilidad, transparencia y confidencialidad.',
+      'Buscamos que cada cliente tenga un equipo profesional al que pueda recurrir tanto para las tareas habituales como para analizar decisiones o resolver situaciones que requieren atención específica.',
+    ],
+    derecha: [
+      'Nuestro trabajo comienza con un relevamiento inicial de la empresa o actividad, en el que analizamos su situación actual, detectamos riesgos y definimos prioridades.',
+      'A partir de ese diagnóstico organizamos un plan de trabajo, con tareas, vencimientos y responsables definidos dentro del equipo de GFPA Consultores.',
+      'Durante la relación profesional mantenemos canales de comunicación abiertos para consultas habituales y situaciones que requieren atención inmediata, utilizando herramientas digitales para facilitar el intercambio de información y documentación.',
+      'Cuando la actividad lo requiere, elaboramos informes contables y de gestión que permiten seguir la evolución del negocio, anticipar desvíos y tomar decisiones con mayor información.',
+      'Todo nuestro trabajo se desarrolla bajo criterios de responsabilidad, confidencialidad y resguardo de la información, con el objetivo de construir relaciones profesionales de largo plazo.',
+    ],
+  },
+  contacto: { titulo: 'Contacto y asesoramiento con GFPA Consultores', boton: 'Quiero asesoramiento ahora' },
+};
+
+/** Servicios */
+export const SERVICIOS = {
+  titulo: 'Servicios contables y asesoramiento integral',
+  lista: [
+    { titulo: 'Liquidación de impuestos', texto: 'Nos ocupamos de calcular y presentar tus impuestos en tiempo y forma, para que no tengas que preocuparte por vencimientos, recargos ni multas. Analizamos tu actividad, revisamos comprobantes y aplicamos correctamente las normas vigentes. Así evitás sorpresas con ARCA y los fiscos provinciales.' },
+    { titulo: 'Contabilidad mensual', texto: 'Llevamos la contabilidad mensual de tu negocio de manera clara y ordenada. Registramos ingresos y gastos, conciliamos cuentas y preparamos reportes simples para que sepas cuánto ganás realmente. Esto te permite tomar decisiones con datos y no solo con intuición.' },
+    { titulo: 'Sueldos y jornales', texto: 'Gestionamos la liquidación de sueldos, jornales y cargas sociales para que cumplas con todas tus obligaciones laborales sin errores. Calculamos haberes, horas extras, licencias y aportes, y preparamos los recibos listos para entregar a tu personal. Así evitás reclamos y ahorrás tiempo administrativo.' },
+    { titulo: 'Asesoramiento impositivo', texto: 'Te ayudamos a elegir el encuadre impositivo más conveniente y a planificar tus impuestos para pagar lo que corresponde, ni más ni menos. Analizamos tu facturación, tus costos y tus proyectos para anticipar el impacto fiscal de cada decisión.' },
+    { titulo: 'Asesoramiento laboral y previsional', texto: 'Brindamos asesoramiento en temas laborales y previsionales para empleadores y trabajadores. Revisamos altas y bajas, categorías, convenios, aportes y situaciones especiales como licencias o despidos, buscando siempre soluciones claras y ajustadas a la ley. También orientamos sobre aportes jubilatorios y regularización de aportes faltantes.' },
+    { titulo: 'Constitución de sociedades', texto: 'Acompañamos todo el proceso de creación de tu empresa: elección del tipo societario, redacción de estatutos, trámites ante organismos y puesta en marcha. Nuestro objetivo es que puedas empezar a operar rápido y con una estructura adecuada a tu proyecto.' },
+  ],
+  tiposTitulo: 'Servicios pensados para cada tipo de cliente',
+};
+
+export const CLIENTES_TIPO = [
+  {
+    titulo: 'Servicios para empresas',
+    parrafos: [
+      'Acompañamos a tu empresa en el día a día para que puedas enfocarte en el negocio y no en los trámites. Nos ocupamos de ordenar la información contable, anticipar vencimientos y detectar a tiempo posibles inconvenientes con ARCA y otros organismos, siempre con un trato cercano y disponible para tus consultas.',
+      'Trabajamos de manera preventiva, revisando procesos y obligaciones para evitar multas, intereses y sorpresas de último momento. Así, ayudamos a que tu empresa ahorre tiempo, dinero y energía, con información clara para tomar mejores decisiones.',
+    ],
+    items: ['Gestión integral de impuestos y presentaciones mensuales.', 'Liquidación de sueldos y asesoramiento laboral básico.', 'Organización contable y reportes simples para la gestión.', 'Planificación fiscal para reducir cargas innecesarias.', 'Acompañamiento en inspecciones y requerimientos de ARCA.'],
+  },
+  {
+    titulo: 'Servicios para emprendedores y monotributistas',
+    parrafos: [
+      'Si estás empezando o ya venís trabajando por tu cuenta, te ayudamos a ordenar tu actividad para que crecer no signifique más complicaciones. Te explicamos cada paso con un lenguaje simple, para que sepas qué estás pagando, por qué y cómo aprovechar mejor tus recursos.',
+      'Nuestro objetivo es que no pierdas tiempo en trámites ni te lleves sorpresas con ARCA. Te acompañamos de forma cercana, revisando tu situación periódicamente para prevenir problemas y ayudarte a pagar lo justo y necesario, cuidando tu flujo de caja y tu tranquilidad.',
+    ],
+    items: ['Alta y recategorización de monotributo.', 'Control de vencimientos y recordatorios personalizados.', 'Asesoramiento para facturar correctamente y evitar sanciones.', 'Análisis para pasar a responsable inscripto en el momento adecuado.', 'Revisión periódica para evitar deudas y multas con ARCA.'],
+  },
+  {
+    titulo: 'Servicios para personas físicas',
+    parrafos: [
+      'Acompañamos a personas que necesitan ordenar sus impuestos personales, alquileres, inversiones u otras actividades, sin tecnicismos ni complicaciones. Te explicamos de forma clara qué tenés que presentar, qué podés deducir y cómo organizar tu documentación para estar tranquilo frente a ARCA y otros organismos.',
+      'Trabajamos de manera preventiva, revisando tu situación año a año para evitar intimaciones, multas o pagos de más. Nuestro objetivo es que ahorres tiempo, aproveches todos los beneficios disponibles y tengas siempre una visión simple de tu situación impositiva.',
+    ],
+    items: ['Declaraciones juradas de Ganancias y Bienes Personales.', 'Asesoramiento por alquileres, honorarios e ingresos adicionales.', 'Revisión de deducciones para pagar menos impuestos dentro de la ley.', 'Orden y control de documentación para responder a ARCA sin estrés.', 'Acompañamiento en planes de pago y regularización de deudas.'],
+  },
+];
+
+/** Contacto */
+export const CONTACTO = {
+  titulo: 'Contactanos',
+  parrafo1: 'Es posible comunicarse a través de las líneas telefónicas o del correo electrónico indicados en el encabezado y al pie de esta página. También se puede completar el formulario que se encuentra a continuación; la consulta será respondida a la brevedad. El equipo está disponible para responder cualquier pregunta sobre los servicios o para programar una cita para una consulta personalizada.',
+  parrafo2: { antes: 'Brindamos un ', resaltado: 'servicio excepcional y existe un firme compromiso con la satisfacción de tus necesidades', despues: '. Un equipo de expertos está preparado para ayudar en cada etapa del proceso.' },
+  whatsapp: 'CLICK ACÁ y contactanos',
+};
+
+/** Fotos de la web anterior. Las de Pexels son de uso libre; las otras se toman del servidor de la web vieja. */
+const pexels = (id: number) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=940`;
+export const IMAGENES = {
+  fondoInicio: 'https://duyn491kcolsw.cloudfront.net/files/22/22u/22u9mx.jpg',
+  fondoPie: 'https://duyn491kcolsw.cloudfront.net/files/1i/1iz/1izvsz.jpg',
+  tiposDeCliente: 'https://duyn491kcolsw.cloudfront.net/files/1u/1uu/1uuzkx.jpg',
+  reunion: pexels(7654131),
+  escritorio: pexels(8962476),
+  equipo: pexels(6779567),
+  asesoramiento: pexels(6774452),
+};
+
+/** Videos de YouTube de la página de inicio (youtube-nocookie). El iframe manda el origen como Referer: sin eso YouTube muestra "Error 153". */
+export const VIDEOS = ['sHNUtIYrDoM', 'FH0nCiiNGg4'];
+
+/** Mapa de la oficina (Google Maps, sin clave). */
+export const MAPA = 'https://www.google.com/maps?q=Charcas+3036,+Buenos+Aires&output=embed';
+
+/** Portal de clientes (plataforma Imayiro, proyecto aparte). */
+export const PORTAL = { nombre: 'Imayiro', url: 'https://imayiro.com.ar' };
