@@ -1,4 +1,4 @@
-import { URL_ACCIONES, URL_DOLARES, URL_MERVAL, URL_MONEDAS, URL_RIESGO_PAIS, elegirAcciones, elegirDolares, elegirMonedas, leerMerval, leerRiesgoPais } from '@/core/inicio/mercado';
+import { MERCADOS, URL_ACCIONES, URL_DOLARES, URL_MERVAL, URL_RIESGO_PAIS, elegirAcciones, elegirDolares, leerMerval, leerRiesgoPais, type Mercado } from '@/core/inicio/mercado';
 
 const ENCABEZADOS = { 'User-Agent': 'Mozilla/5.0 (compatible; PortalGFPA/1.0)', Accept: 'application/json' };
 
@@ -12,14 +12,19 @@ async function json(url: string, segundos: number): Promise<unknown> {
   }
 }
 
-/** Todo lo que muestra la página pública. Cotizaciones cada 10 minutos, mercado cada 5, riesgo país cada hora. */
+/** Todo lo que muestra la página pública. Dólares cada 10 minutos, mercados y acciones cada 5, riesgo país cada hora. */
 export async function mercadoDelDia() {
-  const [dolares, monedas, riesgo, acciones, merval] = await Promise.all([
-    json(URL_DOLARES, 600), json(URL_MONEDAS, 600), json(URL_RIESGO_PAIS, 3600), json(URL_ACCIONES, 300), json(URL_MERVAL, 300),
+  const [dolares, riesgo, acciones, merval, ...otros] = await Promise.all([
+    json(URL_DOLARES, 600), json(URL_RIESGO_PAIS, 3600), json(URL_ACCIONES, 300), json(URL_MERVAL, 300),
+    ...MERCADOS.map((x) => (x.url === URL_MERVAL ? Promise.resolve(null) : json(x.url, 300))),
   ]);
+  const mercados: Mercado[] = MERCADOS.flatMap((x, i) => {
+    const r = leerMerval(x.url === URL_MERVAL ? merval : otros[i]);
+    return r ? [{ nombre: x.nombre, unidad: x.unidad, ...r }] : [];
+  });
   return {
     dolares: elegirDolares(dolares),
-    monedas: elegirMonedas(monedas),
+    mercados,
     riesgoPais: leerRiesgoPais(riesgo),
     acciones: elegirAcciones(acciones),
     merval: leerMerval(merval),

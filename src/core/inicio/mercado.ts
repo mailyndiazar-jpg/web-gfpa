@@ -3,7 +3,7 @@
  *  - DolarApi (dolarapi.com): cotizaciones del dólar y de otras monedas.
  *  - ArgentinaDatos (argentinadatos.com): riesgo país.
  *  - Data912 (data912.com): acciones argentinas en BYMA, con demora.
- *  - Yahoo Finance: índice S&P Merval, con demora.
+ *  - Yahoo Finance: S&P Merval, S&P 500, Bitcoin y Ethereum, con demora.
  * Acá solo se leen y ordenan las respuestas; las consultas están en src/lib/mercado.ts.
  */
 
@@ -11,7 +11,17 @@ export const URL_DOLARES = 'https://dolarapi.com/v1/dolares';
 export const URL_MONEDAS = 'https://dolarapi.com/v1/cotizaciones';
 export const URL_RIESGO_PAIS = 'https://api.argentinadatos.com/v1/finanzas/indices/riesgo-pais/ultimo';
 export const URL_ACCIONES = 'https://data912.com/live/arg_stocks';
-export const URL_MERVAL = 'https://query1.finance.yahoo.com/v8/finance/chart/%5EMERV?range=1d&interval=1d';
+const yahoo = (simbolo: string) => `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(simbolo)}?range=1d&interval=1d`;
+export const URL_MERVAL = yahoo('^MERV');
+
+/** Mercados que se muestran en la portada, debajo de los dólares (símbolos de Yahoo Finance). */
+export const MERCADOS: { simbolo: string; nombre: string; unidad: 'usd' | 'puntos'; url: string }[] = [
+  { simbolo: 'BTC-USD', nombre: 'Bitcoin', unidad: 'usd', url: yahoo('BTC-USD') },
+  { simbolo: 'ETH-USD', nombre: 'Ethereum', unidad: 'usd', url: yahoo('ETH-USD') },
+  { simbolo: '^MERV', nombre: 'S&P Merval', unidad: 'puntos', url: URL_MERVAL },
+  { simbolo: '^GSPC', nombre: 'S&P 500', unidad: 'puntos', url: yahoo('^GSPC') },
+];
+export interface Mercado { nombre: string; unidad: 'usd' | 'puntos'; valor: number; variacion: number | null; fecha: string | null }
 
 export interface Cotizacion { nombre: string; compra: number | null; venta: number | null; fecha: string | null }
 export interface Accion { simbolo: string; nombre: string; precio: number; variacion: number }
@@ -20,17 +30,8 @@ export interface Merval { valor: number; variacion: number | null; fecha: string
 /** Dólares que se muestran, en este orden (campo "casa" de DolarApi). */
 export const DOLARES: { casa: string; nombre: string }[] = [
   { casa: 'oficial', nombre: 'Dólar oficial (BNA)' },
-  { casa: 'mayorista', nombre: 'Dólar mayorista' },
   { casa: 'bolsa', nombre: 'Dólar MEP' },
-  { casa: 'contadoconliqui', nombre: 'Dólar CCL' },
   { casa: 'blue', nombre: 'Dólar blue' },
-  { casa: 'tarjeta', nombre: 'Dólar tarjeta' },
-  { casa: 'cripto', nombre: 'Dólar cripto' },
-];
-/** Otras monedas (cotización oficial), por código ISO. */
-export const MONEDAS: { moneda: string; nombre: string }[] = [
-  { moneda: 'EUR', nombre: 'Euro' },
-  { moneda: 'BRL', nombre: 'Real' },
 ];
 
 /** Acciones del panel líder (componen el S&P Merval). */
@@ -55,15 +56,6 @@ export function elegirDolares(lista: unknown): Cotizacion[] {
   });
 }
 
-export function elegirMonedas(lista: unknown): Cotizacion[] {
-  const filas = Array.isArray(lista) ? (lista as FilaDolar[]) : [];
-  return MONEDAS.flatMap((m) => {
-    const f = filas.find((x) => x.moneda === m.moneda && (x.casa ?? 'oficial') === 'oficial');
-    const c = { nombre: m.nombre, compra: numero(f?.compra), venta: numero(f?.venta), fecha: texto(f?.fechaActualizacion) };
-    return c.compra === null && c.venta === null ? [] : [c];
-  });
-}
-
 export function leerRiesgoPais(r: unknown): { valor: number; fecha: string | null } | null {
   const o = (r ?? {}) as { valor?: unknown; fecha?: unknown };
   const valor = numero(o.valor);
@@ -79,6 +71,7 @@ export function elegirAcciones(lista: unknown): Accion[] {
     .sort((a, b) => b.variacion - a.variacion);
 }
 
+/** Lee el último valor y la variación del día de un gráfico de Yahoo Finance (Merval, S&P 500, Bitcoin, Ethereum). */
 export function leerMerval(r: unknown): Merval | null {
   const meta = (r as { chart?: { result?: { meta?: { regularMarketPrice?: number; chartPreviousClose?: number; previousClose?: number; regularMarketTime?: number } }[] } })?.chart?.result?.[0]?.meta;
   const valor = numero(meta?.regularMarketPrice);
@@ -104,3 +97,4 @@ const n = (v: number, dec: number) => v.toLocaleString('es-AR', { minimumFractio
 export const pesos = (v: number | null) => (v === null ? '—' : `$ ${n(v, v < 10 ? 4 : 2)}`);
 export const variacion = (v: number | null) => (v === null ? '' : `${v > 0 ? '▲ +' : v < 0 ? '▼ ' : ''}${n(v, 2)} %`);
 export const puntos = (v: number) => n(v, 0);
+export const dolaresUsd = (v: number) => `US$ ${n(v, v < 1000 ? 2 : 0)}`;

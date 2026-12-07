@@ -267,3 +267,24 @@ header .contador { display: inline-block; margin-left: 6px; background: #f5c26b;
 .hero-proveedor { padding: 10px 12px !important; }
 .hero-proveedor img { flex: 0 0 84px; width: 84px; height: 92px; object-fit: cover; border-radius: 10px; background: #fff; }
 .hero-proveedor b { font-size: 17px !important; letter-spacing: 1px; }
+
+/* Portada compacta: la franja azul ocupa menos alto para que al abrir se vea la información de abajo. */
+.inst-hero { padding: 34px 0 38px; }
+.inst-hero .inst-logo { height: 58px; margin-bottom: 16px; }
+.hero-presentacion h1 { font-size: 32px; margin-bottom: 14px; }
+.hero-presentacion .inst-bajada { font-size: 15px; line-height: 1.55; margin-bottom: 6px; }
+.hero-panel { padding: 14px 16px 10px; }
+.hero-panel ul + h3 { margin-top: 12px; }
+.hero-lista li { padding: 5px 0; font-size: 13.5px; align-items: baseline; }
+.hero-var { font-style: normal; font-weight: 600; font-size: 11.5px; margin-left: 6px; color: rgba(255,255,255,.6); }
+.hero-var.sube { color: #7ee2a8; } .hero-var.baja { color: #ffb4a8; }
+.hero-columna { gap: 12px; }
+.hero-organismos { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px !important; }
+.hero-columna .hero-organismos .hero-acceso { padding: 6px 8px; gap: 8px; }
+.hero-columna .hero-organismos .info-icono { flex-basis: 30px; height: 30px; font-size: 13px; }
+.hero-columna .hero-organismos .info-icono img { inset: 4px; width: 22px; height: 22px; }
+.hero-columna .hero-organismos .hero-acceso b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-proveedor { padding: 8px 10px !important; }
+.hero-proveedor img { flex-basis: 60px; width: 60px; height: 64px; }
+.info.inst-seccion { padding-top: 40px; }
+@media (max-width: 760px) { .inst-hero { padding: 28px 0 32px; } }
