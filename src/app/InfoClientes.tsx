@@ -1,4 +1,4 @@
-import { ORGANISMOS, pesos, puntos, variacion, type Cotizacion } from '@/core/inicio/mercado';
+import { ORGANISMOS, dolaresUsd, pesos, puntos, variacion, type Cotizacion, type Mercado } from '@/core/inicio/mercado';
 import { formatoIndicador, type Indicador } from '@/core/inicio/indicadores';
 import { indicadoresDelDia, titularesEconomia } from '@/lib/inicio';
 import { mercadoDelDia } from '@/lib/mercado';
@@ -7,8 +7,9 @@ import IconoSitio from './IconoSitio';
 
 /*
  * Información de interés para clientes en la página de Inicio pública.
- *  - Al lado de la presentación (parte azul): cotizaciones e índices, y accesos directos.
- *  - Debajo: mercado de acciones y titulares de economía.
+ *  - Al lado de la presentación (parte azul, compacta): dólar oficial, MEP y blue, Bitcoin, Ethereum,
+ *    Merval y S&P 500; y accesos directos a organismos y proveedores.
+ *  - Debajo: índices financieros, mercado de acciones y titulares de economía.
  * Cada bloque se oculta si su fuente no responde.
  */
 
@@ -19,7 +20,7 @@ const signo = (v: number | null) => (v === null ? '' : v > 0 ? 'sube' : v < 0 ? 
 
 /** Indicadores del BCRA que se muestran al público (sin los dólares, que ya están en Cotizaciones). */
 const INDICES_PUBLICOS = [27, 28, 31, 30, 40, 7, 44, 1];
-/** Nombres cortos para la columna angosta (el nombre completo queda al pasar el mouse). */
+/** Nombres cortos para las tarjetas (el nombre completo queda al pasar el mouse). */
 const CORTO: Record<number, string> = {
   27: 'Inflación mensual', 28: 'Inflación interanual', 31: 'UVA', 30: 'CER',
   40: 'ICL (alquileres)', 7: 'BADLAR', 44: 'TAMAR', 1: 'Reservas BCRA',
@@ -39,37 +40,31 @@ const Fila = ({ c }: { c: Cotizacion }) => (
   </li>
 );
 
-/** Columna de la presentación: cotizaciones e índices (1/4 de la pantalla). */
+const FilaMercado = ({ x }: { x: Mercado }) => (
+  <li title={`${x.nombre}${x.fecha ? ` · ${hora(x.fecha)}` : ''}`}>
+    <span>{x.nombre}</span>
+    <b>{x.unidad === 'usd' ? dolaresUsd(x.valor) : `${puntos(x.valor)} pts`}<i className={`hero-var ${signo(x.variacion)}`}>{variacion(x.variacion)}</i></b>
+  </li>
+);
+
+/** Columna de la presentación: dólares y mercados (1/4 de la pantalla). */
 export function PanelCotizaciones({ d }: { d: Datos }) {
-  const { m, indices } = d;
-  const fechas = [...m.dolares, ...m.monedas].map((c) => c.fecha).filter((f): f is string => !!f).sort();
+  const { m } = d;
+  const fechas = m.dolares.map((c) => c.fecha).filter((f): f is string => !!f).sort();
   const ultima = fechas.length ? fechas[fechas.length - 1] : null;
-  const hayCotizaciones = m.dolares.length + m.monedas.length > 0;
-  const hayIndices = indices.length > 0 || !!m.riesgoPais;
-  if (!hayCotizaciones && !hayIndices) return null;
+  if (!m.dolares.length && !m.mercados.length) return null;
   return (
     <aside className="hero-panel">
-      {hayCotizaciones && (
+      {m.dolares.length > 0 && (
         <>
           <h3>Cotizaciones <small>venta{ultima ? ` · ${hora(ultima)}` : ''}</small></h3>
-          <ul className="hero-lista">
-            {m.dolares.map((c) => <Fila key={c.nombre} c={c} />)}
-            {m.monedas.map((c) => <Fila key={c.nombre} c={c} />)}
-          </ul>
+          <ul className="hero-lista">{m.dolares.map((c) => <Fila key={c.nombre} c={c} />)}</ul>
         </>
       )}
-      {hayIndices && (
+      {m.mercados.length > 0 && (
         <>
-          <h3>Índices financieros</h3>
-          <ul className="hero-lista">
-            {m.riesgoPais && <li title={`Riesgo país · ${dia(m.riesgoPais.fecha)}`}><span>Riesgo país</span><b>{puntos(m.riesgoPais.valor)} pb</b></li>}
-            {indices.map((i) => (
-              <li key={i.id} title={`${i.nombre} · ${dia(i.fecha)}`}>
-                <span>{CORTO[i.id] ?? i.nombre}</span>
-                <b>{formatoIndicador(i)}</b>
-              </li>
-            ))}
-          </ul>
+          <h3>Mercados <small>variación del día</small></h3>
+          <ul className="hero-lista">{m.mercados.map((x) => <FilaMercado key={x.nombre} x={x} />)}</ul>
         </>
       )}
     </aside>
@@ -82,14 +77,14 @@ export function PanelAccesos() {
     <div className="hero-columna">
       <aside className="hero-panel">
         <h3>Organismos oficiales</h3>
-        <div className="hero-accesos">
+        <div className="hero-accesos hero-organismos">
           {ORGANISMOS.map((e) => (
             <a key={e.nombre} href={e.url} target="_blank" rel="noopener noreferrer" className="hero-acceso" title={e.detalle}>
               <span className="info-icono" style={{ background: e.color }}>
                 {e.nombre.slice(0, 1)}
                 <IconoSitio dominio={e.dominio} />
               </span>
-              <span><b>{e.nombre}</b><small>{e.detalle}</small></span>
+              <b>{e.nombre}</b>
             </a>
           ))}
         </div>
@@ -109,15 +104,38 @@ export function PanelAccesos() {
   );
 }
 
-/** Debajo de la presentación: mercado de acciones y titulares de economía. */
+/** Debajo de la presentación: índices financieros, mercado de acciones y titulares de economía. */
 export function InfoMercado({ d }: { d: Datos }) {
-  const { m, medios } = d;
+  const { m, medios, indices } = d;
+  const hayIndices = indices.length > 0 || !!m.riesgoPais;
   const hayMercado = !!m.merval || m.acciones.length > 0;
   return (
     <section className="inst-seccion info">
       <div className="inst-ancho">
         <p className="inst-eyebrow oscuro">Información para nuestros clientes</p>
         <h2>El día en el mercado</h2>
+
+        {hayIndices && (
+          <div className="info-bloque">
+            <h3>Índices financieros</h3>
+            <div className="info-grilla">
+              {m.riesgoPais && (
+                <div className="info-tile" title={`Riesgo país · ${dia(m.riesgoPais.fecha)}`}>
+                  <span className="info-nombre">Riesgo país</span>
+                  <b className="info-valor">{puntos(m.riesgoPais.valor)} <span className="info-unidad">pb</span></b>
+                  {m.riesgoPais.fecha && <small>{dia(m.riesgoPais.fecha)}</small>}
+                </div>
+              )}
+              {indices.map((i) => (
+                <div key={i.id} className="info-tile" title={i.nombre}>
+                  <span className="info-nombre">{CORTO[i.id] ?? i.nombre}</span>
+                  <b className="info-valor">{formatoIndicador(i)}</b>
+                  <small>{dia(i.fecha)}</small>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {hayMercado && (
           <div className="info-bloque">
@@ -169,8 +187,8 @@ export function InfoMercado({ d }: { d: Datos }) {
 
         <p className="info-fuentes">
           Fuentes: BCRA, DolarApi, ArgentinaDatos, BYMA (vía Data912), Yahoo Finance y las secciones de economía de La Nación, Clarín e Infobae
-          (los titulares llevan a la nota en cada medio). Las cotizaciones se actualizan cada 10 minutos y los precios de acciones tienen hasta
-          20 minutos de demora. Pasando el mouse sobre una cotización se ven compra, venta y hora. Información de referencia, no constituye
+          (los titulares llevan a la nota en cada medio). Las cotizaciones del dólar se actualizan cada 10 minutos; los precios de acciones, índices bursátiles y
+          criptomonedas tienen hasta 20 minutos de demora. Pasando el mouse sobre una cotización se ven compra, venta y hora. Información de referencia, no constituye
           recomendación de inversión.
         </p>
       </div>
