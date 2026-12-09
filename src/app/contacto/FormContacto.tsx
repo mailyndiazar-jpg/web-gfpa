@@ -12,8 +12,10 @@ export default function FormContacto() {
     e.preventDefault();
     setError(''); setEstado('enviando');
     const r = await enviarConsulta(d);
-    if (!r.ok) { setEstado(''); return setError(r.error); }
+    const drp = (window as { drp?: { trigger: (k: string, o?: { message?: string }) => void } }).drp;
+    if (!r.ok) { setEstado(''); drp?.trigger('alert', { message: 'Revisá los datos del formulario.' }); return setError(r.error); }
     setEstado('ok');
+    drp?.trigger('success', { message: '¡Recibimos tu consulta! Te respondemos a la brevedad.' });
   };
   if (estado === 'ok') {
     return <p className="inst-enviado">¡Gracias, {d.nombre.trim().split(' ')[0]}! Recibimos tu consulta y te vamos a responder a la brevedad.</p>;

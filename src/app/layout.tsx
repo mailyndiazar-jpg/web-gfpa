@@ -1,6 +1,7 @@
 import './globals.css';
 import Link from 'next/link';
 import { ESTUDIO, IMAGENES, MAPA } from '@/core/estudio';
+import Script from 'next/script';
 import MenuPublico from './MenuPublico';
 
 export const metadata = {
@@ -31,6 +32,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <iframe className="inst-mapa" src={MAPA} title="Mapa de la oficina" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
           <small>© {ESTUDIO.desde}-{new Date().getFullYear()} Todos los derechos reservados. GFPA CONSULTORES</small>
         </footer>
+        {/* Dr. P y el Sabueso de ARCA (public/asistente). Las consultas están apagadas: para activarlas, chat: true y endpoint: '/api/drp'. */}
+        <Script id="drp-opciones" strategy="afterInteractive">{`window.DRP_OPTIONS = { chat: false, contactUrl: '/contacto' };`}</Script>
+        <Script src="/asistente/drp3d.js" type="module" strategy="afterInteractive" />
       </body>
     </html>
   );
