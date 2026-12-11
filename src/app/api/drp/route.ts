@@ -7,8 +7,14 @@
 // Regla: el Dr. P NO maneja datos de clientes ni contraseñas. En el plan gratuito Google puede
 // usar las consultas para mejorar sus productos, así que esos datos se bloquean antes de enviarse.
 
-// Se prueba en orden: si un modelo no está disponible para la clave o se agotó su cupo gratuito, se pasa al siguiente.
-const MODELOS = ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-3.5-flash'];
+// Se prueba en orden: si un modelo tarda, no está disponible para la clave o se agotó su cupo gratuito, se pasa al
+// siguiente. Gemini 3.8 Flash responde mejor pero en el plan gratuito permite unas 20 consultas por día; los Flash-Lite,
+// unas 500. Cada modelo tiene un tiempo máximo para que el Dr. P no se quede esperando.
+const MODELOS = [
+  { nombre: 'gemini-3.8-flash', espera: 25000 },
+  { nombre: 'gemini-3.5-flash-lite', espera: 20000 },
+  { nombre: 'gemini-flash-lite-latest', espera: 20000 },
+];
 const DISCLAIMER = 'Esto es orientativo: para tu caso puntual, consultanos en GFPA Consultores.';
 
 const SYSTEM = `Sos el Dr. P, contador del estudio GFPA Consultores (Recoleta, Buenos Aires), y te acompaña tu perro, el Sabueso de ARCA, que rastrea normativa.
@@ -73,16 +79,22 @@ export async function POST(request: Request) {
     parts: [{ text: i === messages.length - 1 ? `${context}\n\nConsulta: ${m.content}` : m.content }]
   }));
 
-  const pedido = JSON.stringify({ system_instruction: { parts: [{ text: SYSTEM }] }, contents });
+  // Respuestas cortas: se pide poco "razonamiento" para que contesten rápido.
+  const conPensamientoCorto = JSON.stringify({ system_instruction: { parts: [{ text: SYSTEM }] }, contents, generationConfig: { thinkingConfig: { thinkingLevel: 'low' } } });
+  const simple = JSON.stringify({ system_instruction: { parts: [{ text: SYSTEM }] }, contents });
   const clave = process.env.GEMINI_API_KEY as string;
   let r: Response | null = null, limite = false;
-  for (const modelo of MODELOS) {
+  for (const { nombre: modelo, espera } of MODELOS) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`;
-    r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': clave }, signal: AbortSignal.timeout(45000), body: pedido }).catch(() => null);
+    const pedir = (body: string, conClaveEnUrl = false) => fetch(conClaveEnUrl ? `${url}?key=${encodeURIComponent(clave)}` : url, {
+      method: 'POST', headers: conClaveEnUrl ? { 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json', 'x-goog-api-key': clave },
+      signal: AbortSignal.timeout(espera), body,
+    }).catch(() => null);
+    r = await pedir(conPensamientoCorto);
+    // Si el modelo no acepta el ajuste de razonamiento, se pide sin él.
+    if (r && r.status === 400) r = await pedir(simple);
     // Algunas claves nuevas de AI Studio (las que empiezan con "AQ.") no se aceptan en el encabezado: se reintenta con ?key=.
-    if (r && (r.status === 401 || r.status === 403)) {
-      r = await fetch(`${url}?key=${encodeURIComponent(clave)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(45000), body: pedido }).catch(() => null);
-    }
+    if (r && (r.status === 401 || r.status === 403)) r = await pedir(conPensamientoCorto, true);
     if (r?.ok) break;
     const detalle = r ? (await r.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 400) : 'sin respuesta (tiempo de espera o red)';
     console.error(`[drp] Gemini ${modelo} respondió ${r ? r.status : '-'}: ${detalle}`);
