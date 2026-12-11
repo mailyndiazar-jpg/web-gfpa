@@ -74,7 +74,7 @@ export function PanelCotizaciones({ d }: { d: Datos }) {
 /** Columna de la presentación (1/4 de la pantalla): organismos oficiales y proveedores de servicios. */
 export function PanelAccesos() {
   return (
-    <div className="hero-columna">
+    <div className="hero-columna" data-drp-evitar>
       <aside className="hero-panel">
         <h3>Organismos oficiales</h3>
         <div className="hero-accesos hero-organismos">
