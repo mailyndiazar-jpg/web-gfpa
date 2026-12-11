@@ -35,14 +35,14 @@ const css = `
 .drp-layer{position:fixed;inset:0;pointer-events:none;z-index:2147483000;opacity:0;transition:opacity .6s}
 .drp-layer.on{opacity:1}
 .drp-layer canvas{width:100%;height:100%;display:block}
-.drp-doc{position:fixed;right:8px;bottom:0;width:calc(200px*var(--s));aspect-ratio:1.5/1.6;z-index:2147483001}
+.drp-doc{transition:translate .45s ease;position:fixed;right:8px;bottom:0;width:calc(200px*var(--s));aspect-ratio:1.5/1.6;z-index:2147483001}
 .drp-hit{position:absolute;left:18%;right:18%;top:8%;bottom:0;cursor:pointer;border-radius:30% 30% 8px 8px}
 .drp-x{position:absolute;right:0;top:4px;width:30px;height:30px;min-height:0;min-width:0;padding:0;margin:0;border-radius:50%;border:1px solid #d5dbe4;background:#fff;color:${NAVY};font:700 14px/1 system-ui,sans-serif;cursor:pointer;opacity:.55;transition:opacity .2s}
 .drp-doc:hover .drp-x,.drp-x:focus-visible{opacity:1}
 .drp-show{position:fixed;right:12px;bottom:12px;z-index:2147483000;margin:0;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:22px;border:0;background:${NAVY};color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 20px #0b102040}
 .drp-show svg{width:18px;height:18px}
 .drp-x:focus-visible,.drp-show:focus-visible,.drp-hit:focus-visible,.drp-dog:focus-visible{outline:3px solid ${RED};outline-offset:2px}
-.drp-dog{position:fixed;left:0;bottom:0;width:calc(130px*var(--s));aspect-ratio:1.25/1.05;z-index:2147483002;cursor:grab;touch-action:none;border-radius:40%}
+.drp-dog{transition:translate .45s ease;position:fixed;left:0;bottom:0;width:calc(130px*var(--s));aspect-ratio:1.25/1.05;z-index:2147483002;cursor:grab;touch-action:none;border-radius:40%}
 .drp-dog.grab{cursor:grabbing}
 .drp-dog.drop{transition:transform .35s cubic-bezier(.5,0,.6,1.4)}
 .drp-bub{position:fixed;right:16px;max-width:240px;width:max-content;background:#fff;color:#1b2333;border:1px solid #d5dbe4;border-left:3px solid ${RED};border-radius:12px;padding:9px 13px;font:600 14px/1.4 system-ui,sans-serif;box-shadow:0 10px 26px #0b10202e;opacity:0;translate:0 6px;transition:opacity .25s,translate .25s;pointer-events:none;z-index:2147483003}
@@ -279,7 +279,7 @@ let cur = 'idle', stT = 0, act = '', actT = 0, stAt = 0;
 function setDoc(k) { cur = k; act = ''; stAt = performance.now(); }
 function say(text, ms = 3800) {
   clearTimeout(say.t); if (!text) { bub.classList.remove('on'); return; }
-  bub.textContent = text; bub.style.bottom = (docH() + 6) + 'px'; bub.classList.add('on');
+  bub.textContent = text; bub.style.bottom = (innerHeight - doc.getBoundingClientRect().top + 6) + 'px'; bub.classList.add('on');
   if (ms) say.t = setTimeout(() => bub.classList.remove('on'), ms);
 }
 let blinkUntil = 0; (function blink() { blinkUntil = performance.now() + 140; setTimeout(blink, rnd(2600, 6000)); })();
@@ -570,9 +570,31 @@ const KEY = 'drp-oculto';
 function hide() { if (hidden) return; closeChat(); say(''); ++tok; halt(); busy = false; hidden = true; document.documentElement.classList.add('drp-oculto'); try { localStorage.setItem(KEY, '1'); } catch (_) {} dispatchEvent(new CustomEvent('drp:visibility', { detail: { hidden: true } })); }
 function show() { if (!hidden) return; hidden = false; document.documentElement.classList.remove('drp-oculto'); try { localStorage.removeItem(KEY); } catch (_) {} lastActive = performance.now(); nextIdle = performance.now() + 3000; dispatchEvent(new CustomEvent('drp:visibility', { detail: { hidden: false } })); }
 
+/* ---------- no tapar lo importante ----------
+   Si Dr. P o el sabueso taparían un bloque marcado con data-drp-evitar (por ejemplo, la columna de
+   organismos y proveedores de la portada), se agacha hasta dejarlo libre y vuelve a
+   subir cuando el bloque sale de su lugar (al hacer scroll o cambiar el tamaño). */
+function esquivar() {
+  const zonas = [...document.querySelectorAll('[data-drp-evitar]')].map(el => el.getBoundingClientRect()).filter(r => r.width && r.bottom > 0 && r.top < innerHeight);
+  const hundir = (el, libre) => {
+    let v = '';
+    if (libre) {
+      const ya = parseFloat((getComputedStyle(el).translate || '').split(' ')[1]) || 0;
+      const r = el.getBoundingClientRect(), top = r.top - ya, h = r.height;
+      let baja = 0;
+      zonas.forEach(z => { if (z.right > r.left && z.left < r.right && z.bottom > top && z.top < top + h) baja = Math.max(baja, Math.min(z.bottom - top + 6, h + 12)); });
+      if (baja > 0) v = `0 ${Math.round(baja)}px`;
+    }
+    if (el.style.translate !== v) el.style.translate = v;
+  };
+  hundir(doc, true);
+  hundir(dog, !held);
+}
+addEventListener('scroll', esquivar, { passive: true }); addEventListener('resize', esquivar); setInterval(esquivar, 600);
+
 /* ---------- inicio ---------- */
 addEventListener('resize', resize);
-resize(); dx = maxX(); requestAnimationFrame(frame);
+resize(); dx = maxX(); requestAnimationFrame(frame); esquivar();
 let wasHidden = false; try { wasHidden = localStorage.getItem(KEY) === '1'; } catch (_) {}
 if (wasHidden) { hidden = true; document.documentElement.classList.add('drp-oculto'); }
 else setTimeout(() => run(GEST.saludo), 900);
