@@ -283,13 +283,17 @@ const docW = () => doc.offsetWidth || 200 * scale;
 const docH = () => doc.offsetHeight || 260 * scale;
 const minX = () => 8;
 const maxX = () => Math.max(minX(), W - docOff - docW() - dogW() - 8);
-/* Dr. P se puede arrastrar hacia los costados (con su sillón y su mesita). Siempre queda lugar a su
-   izquierda para el sabueso y la pelota. El lugar elegido se recuerda en el navegador. */
+/* Dr. P se puede arrastrar a cualquier lugar de la pantalla (con su sillón y su mesita): a los costados,
+   arriba y abajo. A los costados siempre le queda lugar a su izquierda al sabueso para jugar con la pelota.
+   El lugar elegido se recuerda en el navegador. */
 const LUGAR = 'drp-lugar';
-let docOff = 8; try { docOff = Math.max(8, +localStorage.getItem(LUGAR) || 8); } catch (_) {}
+let docOff = 8, docUp = 0;
+try { const g = String(localStorage.getItem(LUGAR) || '').split(','); docOff = Math.max(8, +g[0] || 8); docUp = Math.max(0, +g[1] || 0); } catch (_) {}
 const maxOff = () => Math.max(8, W - docW() - dogW() - 16 - 160 * scale);
-function placeDoc(off) {
-  docOff = clamp(off, 8, maxOff()); doc.style.right = docOff + 'px'; bub.style.right = (docOff + 8) + 'px';
+const maxUp = () => Math.max(0, H - docH() - 70);
+function placeDoc(off, up = docUp) {
+  docOff = clamp(off, 8, maxOff()); docUp = clamp(up, 0, maxUp());
+  doc.style.right = docOff + 'px'; doc.style.bottom = docUp + 'px'; bub.style.right = (docOff + 8) + 'px';
   dx = clamp(dx, minX(), maxX());
 }
 
@@ -498,15 +502,15 @@ let dropFrom = 0, dropAt = 0;
 dog.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChat(); } });
 const hitP = doc.querySelector('.drp-hit');
 let pdDoc = null;
-hitP.addEventListener('pointerdown', e => { pdDoc = { x: e.clientX, off: docOff, moved: false }; hitP.setPointerCapture(e.pointerId); });
+hitP.addEventListener('pointerdown', e => { pdDoc = { x: e.clientX, y: e.clientY, off: docOff, up: docUp, moved: false }; hitP.setPointerCapture(e.pointerId); });
 hitP.addEventListener('pointermove', e => {
-  if (!pdDoc) return; const mx = e.clientX - pdDoc.x;
-  if (!pdDoc.moved && Math.abs(mx) > 6) { pdDoc.moved = true; doc.classList.add('grab'); say(''); }
-  if (pdDoc.moved) placeDoc(pdDoc.off - mx);
+  if (!pdDoc) return; const mx = e.clientX - pdDoc.x, my = e.clientY - pdDoc.y;
+  if (!pdDoc.moved && Math.hypot(mx, my) > 6) { pdDoc.moved = true; doc.classList.add('grab'); say(''); }
+  if (pdDoc.moved) placeDoc(pdDoc.off - mx, pdDoc.up - my);
 });
 const soltarDoc = () => {
   if (!pdDoc) return; const moved = pdDoc.moved; pdDoc = null; doc.classList.remove('grab');
-  if (moved) { try { localStorage.setItem(LUGAR, String(Math.round(docOff))); } catch (_) {} lastActive = performance.now(); nextIdle = performance.now() + 4000; }
+  if (moved) { try { localStorage.setItem(LUGAR, Math.round(docOff) + ',' + Math.round(docUp)); } catch (_) {} lastActive = performance.now(); nextIdle = performance.now() + 4000; }
   else openChat();
 };
 hitP.addEventListener('pointerup', soltarDoc);

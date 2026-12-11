@@ -7,7 +7,8 @@
 // Regla: el Dr. P NO maneja datos de clientes ni contraseñas. En el plan gratuito Google puede
 // usar las consultas para mejorar sus productos, así que esos datos se bloquean antes de enviarse.
 
-const MODEL = 'gemini-3.8-flash';
+// Se prueba en orden: si un modelo no está disponible para la clave o se agotó su cupo gratuito, se pasa al siguiente.
+const MODELOS = ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-3.5-flash'];
 const DISCLAIMER = 'Esto es orientativo: para tu caso puntual, consultanos en GFPA Consultores.';
 
 const SYSTEM = `Sos el Dr. P, contador del estudio GFPA Consultores (Recoleta, Buenos Aires), y te acompaña tu perro, el Sabueso de ARCA, que rastrea normativa.
@@ -37,7 +38,7 @@ async function search(query: string): Promise<Resultado[]> {
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.TAVILY_API_KEY}` },
     body: JSON.stringify({ query: query + ' Argentina', search_depth: 'basic', max_results: 5 })
   });
-  if (!r.ok) return [];
+  if (!r.ok) { console.error(`[drp] Tavily respondió ${r.status}`); return []; }
   const data = await r.json();
   return ((data.results || []) as { url?: unknown; title?: unknown; content?: unknown }[]).filter((x): x is { url: string; title?: unknown; content?: unknown } => typeof x.url === 'string' && x.url.startsWith('https://'))
     .map(x => ({ url: x.url, title: String(x.title || x.url).slice(0, 140), content: String(x.content || '').slice(0, 900) }));
@@ -72,14 +73,25 @@ export async function POST(request: Request) {
     parts: [{ text: i === messages.length - 1 ? `${context}\n\nConsulta: ${m.content}` : m.content }]
   }));
 
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-    signal: AbortSignal.timeout(45000),
-    body: JSON.stringify({ system_instruction: { parts: [{ text: SYSTEM }] }, contents })
-  });
-  if (r.status === 429) return Response.json({ error: 'Se alcanzó el límite gratuito por ahora. Probá en un rato.' }, { status: 429 });
-  if (!r.ok) return Response.json({ error: 'Servicio no disponible' }, { status: 502 });
+  const pedido = JSON.stringify({ system_instruction: { parts: [{ text: SYSTEM }] }, contents });
+  const clave = process.env.GEMINI_API_KEY as string;
+  let r: Response | null = null, limite = false;
+  for (const modelo of MODELOS) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`;
+    r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': clave }, signal: AbortSignal.timeout(45000), body: pedido }).catch(() => null);
+    // Algunas claves nuevas de AI Studio (las que empiezan con "AQ.") no se aceptan en el encabezado: se reintenta con ?key=.
+    if (r && (r.status === 401 || r.status === 403)) {
+      r = await fetch(`${url}?key=${encodeURIComponent(clave)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(45000), body: pedido }).catch(() => null);
+    }
+    if (r?.ok) break;
+    const detalle = r ? (await r.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 400) : 'sin respuesta (tiempo de espera o red)';
+    console.error(`[drp] Gemini ${modelo} respondió ${r ? r.status : '-'}: ${detalle}`);
+    if (r?.status === 429) limite = true;
+  }
+  if (!r?.ok) {
+    if (limite) return Response.json({ error: 'Se alcanzó el límite gratuito por ahora. Probá en un rato.' }, { status: 429 });
+    return Response.json({ error: 'Servicio no disponible' }, { status: 502 });
+  }
   const data = await r.json();
   const text = ((data.candidates?.[0]?.content?.parts || []) as { text?: string }[]).map(p => p.text || '').join('').trim();
   return Response.json({
