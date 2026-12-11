@@ -1,4 +1,4 @@
-import { FUENTES_ECONOMIA, FUENTES_NOTICIAS, leerRss, type Noticia, type FuenteNoticias } from '@/core/inicio/noticias';
+import { FUENTES_ECONOMIA, FUENTES_NOTICIAS, leerRss, titularRelevante, type Noticia, type FuenteNoticias } from '@/core/inicio/noticias';
 import { URL_BCRA_VARIABLES, elegirIndicadores, type Indicador } from '@/core/inicio/indicadores';
 
 const ENCABEZADOS = { 'User-Agent': 'Mozilla/5.0 (compatible; PortalGFPA/1.0)' };
@@ -30,12 +30,16 @@ export async function noticiasDelDia(): Promise<{ noticias: Noticia[]; caidas: F
   return { noticias: res.flatMap((x) => x.lista ?? []), caidas: res.filter((x) => !x.lista).map((x) => x.f) };
 }
 
-/** Titulares de economía de La Nación, Clarín e Infobae para la página pública (caché 20 minutos). */
+/**
+ * Titulares de economía de La Nación, Clarín, Infobae, Ámbito e iProfesional para la página pública (caché 20 minutos).
+ * Se leen hasta 30 por medio, se descartan los que no interesan (ver titularRelevante) y se muestran los primeros.
+ */
 export async function titularesEconomia(maximo = 5): Promise<{ medio: string; noticias: Noticia[] }[]> {
   return Promise.all(FUENTES_ECONOMIA.map(async (f) => {
     try {
       const r = await fetch(f.url, { headers: ENCABEZADOS, signal: AbortSignal.timeout(7000), next: { revalidate: 1200 } });
-      return { medio: f.medio, noticias: r.ok ? leerRss(await r.text(), f, maximo) : [] };
+      const todas = r.ok ? leerRss(await r.text(), f, 30) : [];
+      return { medio: f.medio, noticias: todas.filter((n) => titularRelevante(n.titulo)).slice(0, maximo) };
     } catch {
       return { medio: f.medio, noticias: [] };
     }

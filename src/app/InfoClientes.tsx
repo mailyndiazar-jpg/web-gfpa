@@ -14,8 +14,8 @@ import IconoSitio from './IconoSitio';
  */
 
 const TZ = 'America/Argentina/Buenos_Aires';
-const hora = (iso: string | null) => (iso ? new Date(iso).toLocaleString('es-AR', { timeZone: TZ, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '');
 const dia = (f: string | null) => (f ? new Date(`${f.slice(0, 10)}T12:00:00Z`).toLocaleDateString('es-AR', { timeZone: TZ, day: '2-digit', month: '2-digit', year: 'numeric' }) : '');
+const hora = (iso: string | null) => (!iso ? '' : iso.length === 10 ? dia(iso) : new Date(iso).toLocaleString('es-AR', { timeZone: TZ, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }));
 const signo = (v: number | null) => (v === null ? '' : v > 0 ? 'sube' : v < 0 ? 'baja' : '');
 
 /** Indicadores del BCRA que se muestran al público (sin los dólares, que ya están en Cotizaciones). */
@@ -143,7 +143,7 @@ export function InfoMercado({ d }: { d: Datos }) {
             <div className="info-mercado">
               {m.merval && (
                 <div className="info-tile info-merval">
-                  <span className="info-nombre">S&amp;P Merval</span>
+                  <span className="info-nombre" title="MSCI Merval (BYMA)">Merval</span>
                   <b className="info-valor">{puntos(m.merval.valor)}</b>
                   <span className={`info-var ${signo(m.merval.variacion)}`}>{variacion(m.merval.variacion)}</span>
                   {m.merval.fecha && <small>{hora(m.merval.fecha)}</small>}
@@ -186,7 +186,8 @@ export function InfoMercado({ d }: { d: Datos }) {
         )}
 
         <p className="info-fuentes">
-          Fuentes: BCRA, DolarApi, ArgentinaDatos, BYMA (vía Data912), Yahoo Finance y las secciones de economía de La Nación, Clarín e Infobae
+          Fuentes: BCRA, DolarApi, ArgentinaDatos, BYMA (índice MSCI Merval y acciones vía Data912), Yahoo Finance y las secciones de economía de La Nación, Clarín,
+          Infobae, Ámbito e iProfesional
           (los titulares llevan a la nota en cada medio). Las cotizaciones del dólar se actualizan cada 10 minutos; los precios de acciones, índices bursátiles y
           criptomonedas tienen hasta 20 minutos de demora. Pasando el mouse sobre una cotización se ven compra, venta y hora. Información de referencia, no constituye
           recomendación de inversión.

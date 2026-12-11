@@ -3,7 +3,9 @@
  *  - DolarApi (dolarapi.com): cotizaciones del dólar y de otras monedas.
  *  - ArgentinaDatos (argentinadatos.com): riesgo país.
  *  - Data912 (data912.com): acciones argentinas en BYMA, con demora.
- *  - Yahoo Finance: S&P Merval, S&P 500, Bitcoin y Ethereum, con demora.
+ *  - BYMA Data (open.bymadata.com.ar): índice Merval. Desde el 19/10/2026 lo calcula MSCI ("MSCI Merval");
+ *    el S&P Merval dejó de publicarse el 16/10/2026 y por eso Yahoo Finance quedó congelado en ese valor.
+ *  - Yahoo Finance: S&P 500, Bitcoin y Ethereum, con demora.
  * Acá solo se leen y ordenan las respuestas; las consultas están en src/lib/mercado.ts.
  */
 
@@ -12,13 +14,17 @@ export const URL_MONEDAS = 'https://dolarapi.com/v1/cotizaciones';
 export const URL_RIESGO_PAIS = 'https://api.argentinadatos.com/v1/finanzas/indices/riesgo-pais/ultimo';
 export const URL_ACCIONES = 'https://data912.com/live/arg_stocks';
 const yahoo = (simbolo: string) => `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(simbolo)}?range=1d&interval=1d`;
-export const URL_MERVAL = yahoo('^MERV');
+/** Índices de BYMA (se pide por POST con cuerpo vacío). Trae MSCI Merval (MMSCI) y MSCI BYMA General (GMSCI). */
+export const URL_MERVAL = 'https://open.bymadata.com.ar/vanoms-be-core/rest/api/bymadata/free/index-price';
+const SIMBOLO_MERVAL = 'MMSCI';
+/** Un dato de mercado más viejo que esto no se muestra (evita que vuelva a quedar un valor congelado). */
+export const DIAS_MAXIMOS_SIN_DATO = 5;
 
-/** Mercados que se muestran en la portada, debajo de los dólares (símbolos de Yahoo Finance). */
+/** Mercados que se muestran en la portada, debajo de los dólares (Merval de BYMA; el resto de Yahoo Finance). */
 export const MERCADOS: { simbolo: string; nombre: string; unidad: 'usd' | 'puntos'; url: string }[] = [
   { simbolo: 'BTC-USD', nombre: 'Bitcoin', unidad: 'usd', url: yahoo('BTC-USD') },
   { simbolo: 'ETH-USD', nombre: 'Ethereum', unidad: 'usd', url: yahoo('ETH-USD') },
-  { simbolo: '^MERV', nombre: 'S&P Merval', unidad: 'puntos', url: URL_MERVAL },
+  { simbolo: SIMBOLO_MERVAL, nombre: 'Merval', unidad: 'puntos', url: URL_MERVAL },
   { simbolo: '^GSPC', nombre: 'S&P 500', unidad: 'puntos', url: yahoo('^GSPC') },
 ];
 export interface Mercado { nombre: string; unidad: 'usd' | 'puntos'; valor: number; variacion: number | null; fecha: string | null }
@@ -34,7 +40,7 @@ export const DOLARES: { casa: string; nombre: string }[] = [
   { casa: 'blue', nombre: 'Dólar blue' },
 ];
 
-/** Acciones del panel líder (componen el S&P Merval). */
+/** Acciones del panel líder (componen el Merval). */
 export const PANEL_LIDER: Record<string, string> = {
   GGAL: 'Grupo Galicia', YPFD: 'YPF', PAMP: 'Pampa Energía', BMA: 'Banco Macro', BBAR: 'BBVA Argentina', SUPV: 'Supervielle',
   TXAR: 'Ternium Argentina', ALUA: 'Aluar', CEPU: 'Central Puerto', TGSU2: 'TGS', TGNO4: 'TGN', EDN: 'Edenor', TRAN: 'Transener',
@@ -71,7 +77,29 @@ export function elegirAcciones(lista: unknown): Accion[] {
     .sort((a, b) => b.variacion - a.variacion);
 }
 
-/** Lee el último valor y la variación del día de un gráfico de Yahoo Finance (Merval, S&P 500, Bitcoin, Ethereum). */
+/**
+ * Lee el Merval de la respuesta de BYMA. "fecha" queda como día (AAAA-MM-DD), porque BYMA no informa la hora.
+ * Antes de la apertura BYMA puede traer precio 0: en ese caso se muestra el cierre anterior, sin variación.
+ */
+export function leerMervalByma(r: unknown): Merval | null {
+  const filas = (r as { data?: { symbol?: string; price?: number; previousClosingPrice?: number; date?: string }[] })?.data;
+  const f = Array.isArray(filas) ? filas.find((x) => x.symbol === SIMBOLO_MERVAL) : undefined;
+  if (!f) return null;
+  const precio = numero(f.price);
+  const anterior = numero(f.previousClosingPrice);
+  const fecha = texto(f.date);
+  if (precio && precio > 0) return { valor: precio, variacion: anterior ? ((precio / anterior) - 1) * 100 : null, fecha };
+  return anterior && anterior > 0 ? { valor: anterior, variacion: null, fecha } : null;
+}
+
+/** true si la fecha del dato tiene más de DIAS_MAXIMOS_SIN_DATO días (o no se puede leer). */
+export function datoViejo(fecha: string | null, ahora = Date.now()): boolean {
+  if (!fecha) return false;
+  const t = new Date(fecha.length === 10 ? `${fecha}T23:59:59-03:00` : fecha).getTime();
+  return !Number.isFinite(t) || ahora - t > DIAS_MAXIMOS_SIN_DATO * 86_400_000;
+}
+
+/** Lee el último valor y la variación del día de un gráfico de Yahoo Finance (S&P 500, Bitcoin, Ethereum). */
 export function leerMerval(r: unknown): Merval | null {
   const meta = (r as { chart?: { result?: { meta?: { regularMarketPrice?: number; chartPreviousClose?: number; previousClose?: number; regularMarketTime?: number } }[] } })?.chart?.result?.[0]?.meta;
   const valor = numero(meta?.regularMarketPrice);

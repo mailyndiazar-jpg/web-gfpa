@@ -13,12 +13,47 @@ export const FUENTES_NOTICIAS: FuenteNoticias[] = [
   { medio: 'Ámbito', categoria: 'Financieras', url: 'https://www.ambito.com/rss/pages/finanzas.xml' },
 ];
 
-/** Titulares de economía para la página pública del estudio (solo título y link a la nota). Verificados el 03/12/2026. */
+/** Titulares de economía para la página pública del estudio (solo título y link a la nota). */
 export const FUENTES_ECONOMIA: FuenteNoticias[] = [
   { medio: 'La Nación', categoria: 'Económicas', url: 'https://www.lanacion.com.ar/arc/outboundfeeds/rss/category/economia/?outputType=xml' },
   { medio: 'Clarín', categoria: 'Económicas', url: 'https://www.clarin.com/rss/economia/' },
   { medio: 'Infobae', categoria: 'Económicas', url: 'https://www.infobae.com/arc/outboundfeeds/rss/category/economia/' },
+  { medio: 'Ámbito', categoria: 'Económicas', url: 'https://www.ambito.com/rss/pages/economia.xml' },
+  { medio: 'iProfesional', categoria: 'Fiscales', url: 'https://www.iprofesional.com/rss/impuestos' },
 ];
+
+/** Sin tildes y en minúsculas, para comparar palabras. */
+const normalizar = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/**
+ * Titulares que no sirven para los clientes del estudio: cotizaciones de otros países ("Euro hoy en Uruguay"),
+ * coberturas minuto a minuto ("EN VIVO"), horóscopo, quiniela, recetas.
+ */
+const DESCARTAR = [
+  /\b(hoy|precio|cotizacion|divisa)\b.*\ben (uruguay|venezuela|paraguay|peru|chile|mexico|colombia|bolivia|ecuador|espana|brasil|estados unidos)\b/,
+  /\b(euro|real|libra|yen|yuan) hoy\b/,
+  /precio y cotizacion de la divisa/,
+  /\ben vivo\b|minuto a minuto/,
+  /horoscopo|quiniela|loteria|receta/,
+];
+
+/** Temas que interesan a los clientes (impuestos, dólar, tasas, empresas, empleo...). Un titular debe tocar al menos uno. */
+const TEMAS = new RegExp('\\b(' + [
+  'impuest', 'tribut', 'arca', 'afip', 'agip', 'arba', 'iva', 'ganancias', 'monotribut', 'autonomo', 'bienes personales', 'ingresos brutos',
+  'retencion', 'percepcion', 'factur', 'vencimiento', 'blanqueo', 'moratoria', 'regimen', 'fiscal', 'recaudacion', 'presupuesto',
+  'dolar', 'peso', 'inflacion', 'precio', 'tasa', 'plazo fijo', 'bcra', 'banco', 'reservas', 'deuda', 'bono', 'accion', 'bolsa', 'merval',
+  'riesgo pais', 'fmi', 'bid', 'prestamo', 'credito', 'hipotec', 'inversion', 'invert', 'mercado', 'cripto', 'billetera',
+  'empresa', 'pyme', 'industria', 'export', 'import', 'comercio', 'venta', 'compra', 'consumo', 'economi', 'produccion', 'campo', 'agro',
+  'salari', 'sueldo', 'paritaria', 'aguinaldo', 'jubilac', 'anses', 'empleo', 'desempleo', 'trabaj', 'laboral', 'sindica',
+  'deficit', 'superavit', 'gasto', 'subsidi', 'tarifa', 'energia', 'electric', 'petrol', 'combustible', 'nafta', 'vaca muerta', 'gas natural', 'gasoduct', 'garrafa',
+  'privatiz', 'licitacion', 'millones', 'alquiler', 'uva', 'cuota',
+].join('|') + ')');
+
+/** true si el titular sirve para la portada del estudio. */
+export function titularRelevante(titulo: string): boolean {
+  const t = normalizar(titulo);
+  return !DESCARTAR.some((r) => r.test(t)) && TEMAS.test(t);
+}
 
 const ENTIDADES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 /** Texto plano de un nodo RSS: quita CDATA, etiquetas y entidades. */
