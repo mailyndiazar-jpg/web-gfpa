@@ -6,7 +6,7 @@ import { ESTUDIO } from '@/core/estudio';
 type Resultado<T> = { ok: true; data: T } | { ok: false; error: string };
 
 /**
- * Formulario de Contacto. Guarda la consulta en la misma base de Supabase del portal Imayiro (se ve en "Consultas web")
+ * Formulario de Contacto. Guarda la consulta en la base de Supabase de la web (tabla consultas_web, ver supabase/consultas_web.sql)
  * y, si está configurado RESEND_API_KEY en Vercel, además avisa por mail a la casilla del estudio.
  */
 export async function enviarConsulta(d: { nombre: string; email: string; mensaje: string; sitio?: string }): Promise<Resultado<null>> {
@@ -20,7 +20,7 @@ export async function enviarConsulta(d: { nombre: string; email: string; mensaje
   const { data, error } = await s.rpc('enviar_consulta_web', { p_nombre: d.nombre, p_email: d.email, p_mensaje: d.mensaje, p_ip: ip, p_user_agent: h.get('user-agent') });
   if (error) return { ok: false, error: 'No pudimos enviar la consulta. Probá de nuevo o escribinos por WhatsApp.' };
   if (data) return { ok: false, error: data as string };
-  await avisarPorMail(d).catch(() => { /* la consulta ya quedó guardada en el portal */ });
+  await avisarPorMail(d).catch(() => { /* la consulta ya quedó guardada en la base */ });
   return { ok: true, data: null };
 }
 
@@ -35,7 +35,7 @@ async function avisarPorMail(d: { nombre: string; email: string; mensaje: string
       to: [process.env.CONSULTAS_MAIL_PARA || ESTUDIO.email],
       reply_to: d.email.trim(),
       subject: `Consulta desde la web: ${d.nombre.trim().slice(0, 80)}`,
-      text: `Nombre: ${d.nombre.trim()}\nEmail: ${d.email.trim()}\n\n${d.mensaje.trim() || '(sin mensaje)'}\n\nTambién quedó guardada en el portal, en "Consultas web".`,
+      text: `Nombre: ${d.nombre.trim()}\nEmail: ${d.email.trim()}\n\n${d.mensaje.trim() || '(sin mensaje)'}\n\nTambién quedó guardada en la base de consultas de la web.`,
     }),
   });
   if (!r.ok) throw new Error(`Resend ${r.status}`);

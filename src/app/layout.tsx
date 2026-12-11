@@ -9,6 +9,8 @@ export const metadata = {
   description: 'Estudio contable: asesoramiento contable, impositivo, laboral y administrativo para PyMEs, emprendedores y personas desde 2009.',
 };
 
+const consultasActivas = !!(process.env.GEMINI_API_KEY && process.env.TAVILY_API_KEY);
+
 /** Web institucional de GFPA Consultores. El portal de clientes (Imayiro) es un proyecto aparte: imayiro.com.ar. */
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -32,8 +34,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <iframe className="inst-mapa" src={MAPA} title="Mapa de la oficina" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
           <small>© {ESTUDIO.desde}-{new Date().getFullYear()} Todos los derechos reservados. GFPA CONSULTORES</small>
         </footer>
-        {/* Dr. P y el Sabueso de ARCA (public/asistente). Las consultas están apagadas: para activarlas, chat: true y endpoint: '/api/drp'. */}
-        <Script id="drp-opciones" strategy="afterInteractive">{`window.DRP_OPTIONS = { chat: false, contactUrl: '/contacto' };`}</Script>
+        {/* Dr. P y el Sabueso de ARCA (public/asistente). Las consultas (src/app/api/drp) se prenden solas cuando
+            están cargadas GEMINI_API_KEY y TAVILY_API_KEY en Vercel; sin ellas, el Dr. P solo saluda y reacciona. */}
+        <Script id="drp-opciones" strategy="afterInteractive">{`window.DRP_OPTIONS = ${JSON.stringify(consultasActivas ? { chat: true, endpoint: '/api/drp', contactUrl: '/contacto' } : { chat: false, contactUrl: '/contacto' })};`}</Script>
         <Script src="/asistente/drp3d.js" type="module" strategy="afterInteractive" />
       </body>
     </html>
