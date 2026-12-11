@@ -37,7 +37,8 @@ const css = `
 .drp-layer canvas{width:100%;height:100%;display:block}
 .drp-doc{transition:translate .45s ease;position:fixed;right:8px;bottom:0;width:calc(300px*var(--s));aspect-ratio:300/260;z-index:2147483001;pointer-events:none}
 .drp-doc>*{pointer-events:auto}
-.drp-hit{position:absolute;left:var(--hl,55%);width:30%;top:6%;bottom:0;cursor:pointer;border-radius:30% 30% 8px 8px}
+.drp-hit{position:absolute;left:var(--hl,55%);width:30%;top:6%;bottom:0;cursor:grab;touch-action:none;border-radius:30% 30% 8px 8px}
+.drp-doc.grab .drp-hit{cursor:grabbing}
 .drp-x{position:absolute;right:0;top:4px;width:30px;height:30px;min-height:0;min-width:0;padding:0;margin:0;border-radius:50%;border:1px solid #d5dbe4;background:#fff;color:${NAVY};font:700 14px/1 system-ui,sans-serif;cursor:pointer;opacity:.55;transition:opacity .2s}
 .drp-doc:hover .drp-x,.drp-x:focus-visible{opacity:1}
 .drp-show{position:fixed;right:12px;bottom:12px;z-index:2147483000;margin:0;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:22px;border:0;background:${NAVY};color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 20px #0b102040}
@@ -275,13 +276,22 @@ function resize() {
   camera.right = W; camera.bottom = -H; camera.updateProjectionMatrix();
   scale = O.size * (W < 640 ? .72 : 1);
   document.documentElement.style.setProperty('--s', scale);
-  dx = clamp(dx, minX(), maxX());
+  placeDoc(docOff);
 }
 const dogW = () => dog.offsetWidth || 130 * scale;
 const docW = () => doc.offsetWidth || 200 * scale;
 const docH = () => doc.offsetHeight || 260 * scale;
 const minX = () => 8;
-const maxX = () => Math.max(minX(), W - docW() - dogW() - 8);
+const maxX = () => Math.max(minX(), W - docOff - docW() - dogW() - 8);
+/* Dr. P se puede arrastrar hacia los costados (con su sillón y su mesita). Siempre queda lugar a su
+   izquierda para el sabueso y la pelota. El lugar elegido se recuerda en el navegador. */
+const LUGAR = 'drp-lugar';
+let docOff = 8; try { docOff = Math.max(8, +localStorage.getItem(LUGAR) || 8); } catch (_) {}
+const maxOff = () => Math.max(8, W - docW() - dogW() - 16 - 160 * scale);
+function placeDoc(off) {
+  docOff = clamp(off, 8, maxOff()); doc.style.right = docOff + 'px'; bub.style.right = (docOff + 8) + 'px';
+  dx = clamp(dx, minX(), maxX());
+}
 
 /* ---------- estados ---------- */
 const STATES = {
@@ -487,7 +497,20 @@ dog.addEventListener('pointerup', () => {
 let dropFrom = 0, dropAt = 0;
 dog.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChat(); } });
 const hitP = doc.querySelector('.drp-hit');
-hitP.addEventListener('click', () => openChat());
+let pdDoc = null;
+hitP.addEventListener('pointerdown', e => { pdDoc = { x: e.clientX, off: docOff, moved: false }; hitP.setPointerCapture(e.pointerId); });
+hitP.addEventListener('pointermove', e => {
+  if (!pdDoc) return; const mx = e.clientX - pdDoc.x;
+  if (!pdDoc.moved && Math.abs(mx) > 6) { pdDoc.moved = true; doc.classList.add('grab'); say(''); }
+  if (pdDoc.moved) placeDoc(pdDoc.off - mx);
+});
+const soltarDoc = () => {
+  if (!pdDoc) return; const moved = pdDoc.moved; pdDoc = null; doc.classList.remove('grab');
+  if (moved) { try { localStorage.setItem(LUGAR, String(Math.round(docOff))); } catch (_) {} lastActive = performance.now(); nextIdle = performance.now() + 4000; }
+  else openChat();
+};
+hitP.addEventListener('pointerup', soltarDoc);
+hitP.addEventListener('pointercancel', () => { if (pdDoc) { pdDoc.moved = true; soltarDoc(); } });
 hitP.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChat(); } });
 doc.querySelector('.drp-x').addEventListener('click', e => { e.stopPropagation(); hide(); });
 showB.addEventListener('click', () => show());
