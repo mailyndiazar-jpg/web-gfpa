@@ -52,8 +52,23 @@ async function search(query: string): Promise<Resultado[]> {
 
 type Mensaje = { role: 'user' | 'assistant'; content: string };
 
+// Límite simple por dirección para que nadie agote el plan gratuito de Gemini y Tavily (por instancia: es una
+// protección básica; la definitiva es una regla de límite en el firewall de Vercel). x-real-ip la pone Vercel.
+const usos = new Map<string, number[]>();
+const VENTANA = 10 * 60_000, MAXIMO = 20;
+function demasiadas(request: Request): boolean {
+  const ip = request.headers.get('x-real-ip') ?? request.headers.get('x-vercel-forwarded-for')?.split(',')[0].trim() ?? 'sin-ip';
+  const ahora = Date.now();
+  const recientes = (usos.get(ip) ?? []).filter((t) => ahora - t < VENTANA);
+  if (recientes.length >= MAXIMO) return true;
+  usos.set(ip, [...recientes, ahora]);
+  if (usos.size > 5000) usos.clear();
+  return false;
+}
+
 export async function POST(request: Request) {
   if (!process.env.GEMINI_API_KEY || !process.env.TAVILY_API_KEY) return Response.json({ error: 'Las consultas todavía no están activas.' }, { status: 503 });
+  if (demasiadas(request)) return Response.json({ error: 'Hiciste muchas consultas seguidas. Probá en unos minutos.' }, { status: 429 });
   let body: { messages?: unknown } | null;
   try { body = await request.json(); } catch { return Response.json({ error: 'JSON inválido' }, { status: 400 }); }
   const messages: Mensaje[] = ((Array.isArray(body?.messages) ? body.messages : []) as Partial<Mensaje>[])
