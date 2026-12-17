@@ -190,24 +190,45 @@ export function Servicios() {
   );
 }
 
+/** Íconos simples (trazo) para los datos de contacto. */
+const ICONOS = {
+  direccion: 'M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  telefono: 'M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
+  email: 'M3 6h18v12H3zM3 7l9 6 9-6',
+};
+function Icono({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
+  );
+}
+
 export function Contacto() {
   return (
     <div className="inst">
-      <section className="inst-seccion">
-        <div className="inst-ancho inst-contacto-pag">
-          <div>
-            <h1>{CONTACTO.titulo}</h1>
-            <p className="inst-contacto-texto">{CONTACTO.parrafo1}</p>
-            <p className="inst-contacto-texto">{CONTACTO.parrafo2.antes}<b>{CONTACTO.parrafo2.resaltado}</b>{CONTACTO.parrafo2.despues}</p>
-            <FormContacto />
+      <Titulo eyebrow="Contacto" titulo={CONTACTO.titulo} />
+      <section className="inst-seccion inst-gris">
+        <div className="inst-ancho">
+          <div className="inst-contacto-intro">
+            <p>{CONTACTO.parrafo1}</p>
+            <p>{CONTACTO.parrafo2.antes}<b>{CONTACTO.parrafo2.resaltado}</b>{CONTACTO.parrafo2.despues}</p>
           </div>
-          <div>
-            <ul className="inst-datos">
-              <li><span>Dirección</span>{ESTUDIO.direccion}</li>
-              <li><span>Teléfono / WhatsApp</span><a href={ESTUDIO.whatsapp} target="_blank" rel="noopener noreferrer">{ESTUDIO.telefono}</a></li>
-              <li><span>Email</span><a href={`mailto:${ESTUDIO.email}`}>{ESTUDIO.email}</a></li>
-            </ul>
-            <WhatsApp />
+          <div className="inst-contacto-pag">
+            <div className="inst-contacto-form">
+              <h2>{CONTACTO.formTitulo}</h2>
+              <FormContacto />
+            </div>
+            <aside className="inst-contacto-datos">
+              <h2>{CONTACTO.datosTitulo}</h2>
+              <ul className="inst-datos">
+                <li><Icono d={ICONOS.direccion} /><div><span>Dirección</span>{ESTUDIO.direccion}</div></li>
+                <li><Icono d={ICONOS.telefono} /><div><span>Teléfono / WhatsApp</span><a href={ESTUDIO.whatsapp} target="_blank" rel="noopener noreferrer">{ESTUDIO.telefono}</a></div></li>
+                <li><Icono d={ICONOS.email} /><div><span>Email</span><a href={`mailto:${ESTUDIO.email}`}>{ESTUDIO.email}</a></div></li>
+              </ul>
+              <WhatsApp />
+              <p className="inst-respuesta">{CONTACTO.respuesta}</p>
+            </aside>
           </div>
         </div>
       </section>

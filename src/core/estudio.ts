@@ -148,6 +148,10 @@ export const CONTACTO = {
   parrafo1: 'Es posible comunicarse a través de las líneas telefónicas o del correo electrónico indicados en el encabezado y al pie de esta página. También se puede completar el formulario que se encuentra a continuación; la consulta será respondida a la brevedad. El equipo está disponible para responder cualquier pregunta sobre los servicios o para programar una cita para una consulta personalizada.',
   parrafo2: { antes: 'Brindamos un ', resaltado: 'servicio excepcional y existe un firme compromiso con la satisfacción de tus necesidades', despues: '. Un equipo de expertos está preparado para ayudar en cada etapa del proceso.' },
   whatsapp: 'CLICK ACÁ y contactanos',
+  /** Títulos de las dos tarjetas de la página. */
+  formTitulo: 'Envianos tu consulta',
+  datosTitulo: 'Datos de contacto',
+  respuesta: 'Respondemos en menos de 24 horas.',
 };
 
 /** Fotos de la web anterior. Las de Pexels son de uso libre; las otras se toman del servidor de la web vieja. */
