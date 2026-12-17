@@ -46,7 +46,6 @@ export async function Inicio() {
       <section className="inst-hero" style={fondo(IMAGENES.fondoInicio)}>
         <div className="inst-ancho hero-grilla">
           <div className="hero-presentacion">
-            <img className="inst-logo" src="/logo-gfpa.png" alt="GFPA Consultores" />
             <p className="inst-eyebrow">{ESTUDIO.lema}</p>
             <h1>{PORTADA.titulo}</h1>
             {PORTADA.parrafos.map((p) => <p key={p} className="inst-bajada">{p}</p>)}
