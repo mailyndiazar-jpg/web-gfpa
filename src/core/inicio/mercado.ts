@@ -118,7 +118,6 @@ export const ORGANISMOS = [
   { nombre: 'ANSES', detalle: 'Administración Nacional de la Seguridad Social', url: 'https://www.anses.gob.ar', dominio: 'anses.gob.ar', color: '#1b4f9c' },
   { nombre: 'IGJ', detalle: 'Inspección General de Justicia', url: 'https://www.argentina.gob.ar/justicia/igj', dominio: 'argentina.gob.ar', color: '#37bbed' },
   { nombre: 'BCRA', detalle: 'Banco Central de la República Argentina', url: 'https://www.bcra.gob.ar', dominio: 'bcra.gob.ar', color: '#0a2d5e' },
-  { nombre: 'Banco Nación', detalle: 'Banco de la Nación Argentina', url: 'https://www.bna.com.ar', dominio: 'bna.com.ar', color: '#006a4e' },
 ];
 
 const n = (v: number, dec: number) => v.toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
