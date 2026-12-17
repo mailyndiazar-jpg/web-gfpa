@@ -184,5 +184,5 @@ export const PORTAL = { nombre: 'Imayiro', url: 'https://imayiro.com.ar' };
 
 /** Proveedores de servicios que se muestran en la portada, cada uno con su logo (en /public). */
 export const PROVEEDORES = [
-  { nombre: PORTAL.nombre, detalle: 'Compañero contable digital · Portal de clientes', url: PORTAL.url, logo: '/imayiro.png' },
+  { nombre: PORTAL.nombre, detalle: 'CONTAPOWER · Portal de clientes', url: PORTAL.url, logo: '/imayiro.png' },
 ];
