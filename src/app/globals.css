@@ -169,18 +169,15 @@ header { flex-wrap: wrap; }
 .inst-contacto-form h2, .inst-contacto-datos h2 { font-size: 22px; margin: 0 0 22px; }
 .inst-contacto-datos { background: linear-gradient(160deg, var(--inst-oscuro) 0%, var(--marca) 100%); color: #fff; }
 .inst-contacto-datos h2 { color: #fff; }
-.inst-form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-.inst-form .ancho { grid-column: 1 / -1; }
-.inst-form label { display: flex; flex-direction: column; gap: 6px; color: var(--inst-medio); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
-.inst-form input, .inst-form textarea { border: 1px solid #d3d9e2; border-radius: 8px; background: #f8f9fb; padding: 11px 13px; font-size: 16px; color: var(--texto); text-transform: none; letter-spacing: 0; font-weight: 400; transition: border-color .15s, box-shadow .15s, background .15s; }
-.inst-form textarea { resize: vertical; min-height: 140px; }
-.inst-form input:focus, .inst-form textarea:focus { outline: none; background: #fff; border-color: var(--marca); box-shadow: 0 0 0 3px rgba(23,49,76,.12); }
-.inst-form-pie { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 4px; }
-.inst-form-pie small { color: #6b7280; font-size: 13px; }
-.inst-form button { min-width: 200px; padding: 13px 24px; border-radius: 8px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; background: var(--inst-oscuro); border-color: var(--inst-oscuro); transition: background .15s, transform .15s; }
-.inst-form button:hover:not(:disabled) { background: var(--marca); transform: translateY(-1px); }
-.inst-trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.inst-enviado { background: #e8f6ee; border: 1px solid #a7dcbc; color: #17663a; border-radius: 8px; padding: 16px 18px; margin: 0; font-weight: 600; }
+.inst-temas-bajada { margin: -12px 0 20px; color: #5b6475; font-size: 15px; }
+.inst-temas { display: grid; gap: 14px; }
+.inst-tema { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; border: 1px solid #dfe4eb; border-left: 5px solid var(--marca); border-radius: 10px; background: #f8f9fb; color: var(--texto); text-decoration: none; transition: border-color .15s, box-shadow .15s, transform .15s, background .15s; }
+.inst-tema b { display: block; font-family: Georgia, "Libre Baskerville", serif; font-size: 19px; color: var(--marca); text-transform: uppercase; letter-spacing: .5px; }
+.inst-tema small { display: block; margin-top: 4px; font-size: 14px; color: #5b6475; }
+.inst-tema > span { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px; background: #25d366; color: #0b3d1f; font-weight: 700; font-size: 14px; transition: background .15s; }
+.inst-tema > span svg { width: 16px; height: 16px; }
+.inst-tema:hover { background: #fff; border-color: #25d366; border-left-color: #25d366; box-shadow: 0 8px 22px rgba(23,49,76,.1); transform: translateY(-2px); }
+.inst-tema:hover > span { background: #2ee374; }
 .inst-contacto-datos .inst-datos { gap: 20px; }
 .inst-contacto-datos .inst-datos li { display: flex; gap: 14px; align-items: flex-start; font-size: 15px; line-height: 1.45; color: rgba(255,255,255,.92); }
 .inst-contacto-datos .inst-datos svg { flex: none; width: 40px; height: 40px; padding: 10px; box-sizing: border-box; border-radius: 50%; background: rgba(255,255,255,.1); color: var(--acento); }
@@ -196,7 +193,7 @@ header { flex-wrap: wrap; }
 header .contador { display: inline-block; margin-left: 6px; background: #f5c26b; color: #1d2433; border-radius: 10px; padding: 0 7px; font-size: 12px; }
 .consulta { border-left: 4px solid var(--marca); } .consulta.leida { border-left-color: #d1d5db; opacity: .85; }
 @media (max-width: 860px) { .inst-contacto-pag { grid-template-columns: 1fr; } }
-@media (max-width: 560px) { .inst-form { grid-template-columns: 1fr; } .inst-contacto-form, .inst-contacto-datos { padding: 24px 20px; } .inst-form button { width: 100%; } .inst-contacto-intro p { font-size: 16px; } .inst-contacto-datos .inst-datos li { font-size: 14px; } .inst-contacto-datos .inst-datos svg { width: 36px; height: 36px; padding: 8px; } }
+@media (max-width: 560px) { .inst-contacto-form, .inst-contacto-datos { padding: 24px 20px; } .inst-contacto-intro p { font-size: 16px; } .inst-tema { flex-direction: column; align-items: stretch; } .inst-tema > span { justify-content: center; } .inst-contacto-datos .inst-datos li { font-size: 14px; } .inst-contacto-datos .inst-datos svg { width: 36px; height: 36px; padding: 8px; } }
 .inst-datos a { color: var(--marca); font-weight: 600; }
 
 /* Información para clientes (Inicio público) */
