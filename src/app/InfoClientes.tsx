@@ -19,12 +19,9 @@ const hora = (iso: string | null) => (!iso ? '' : iso.length === 10 ? dia(iso) :
 const signo = (v: number | null) => (v === null ? '' : v > 0 ? 'sube' : v < 0 ? 'baja' : '');
 
 /** Indicadores del BCRA que se muestran al público (sin los dólares, que ya están en Cotizaciones). */
-const INDICES_PUBLICOS = [27, 28, 31, 30, 40, 7, 44, 1];
+const INDICES_PUBLICOS = [27, 28, 1];
 /** Nombres cortos para las tarjetas (el nombre completo queda al pasar el mouse). */
-const CORTO: Record<number, string> = {
-  27: 'Inflación mensual', 28: 'Inflación interanual', 31: 'UVA', 30: 'CER',
-  40: 'ICL (alquileres)', 7: 'BADLAR', 44: 'TAMAR', 1: 'Reservas BCRA',
-};
+const CORTO: Record<number, string> = { 27: 'Inflación mensual', 28: 'Inflación interanual', 1: 'Reservas BCRA' };
 
 export async function datosInicio() {
   const [m, bcra, titulares] = await Promise.all([mercadoDelDia(), indicadoresDelDia(), titularesEconomia()]);
@@ -104,93 +101,90 @@ export function PanelAccesos() {
   );
 }
 
-/** Debajo de la presentación: índices financieros, mercado de acciones y titulares de economía. */
+/**
+ * Debajo de la presentación, en formato compacto: índices en una fila al lado del título,
+ * acciones en una cinta que se desplaza sola (se frena con el mouse) y titulares en columnas
+ * de alto fijo (se ven 3 por medio; el resto, desplazando dentro de la columna).
+ */
 export function InfoMercado({ d }: { d: Datos }) {
   const { m, medios, indices } = d;
   const hayIndices = indices.length > 0 || !!m.riesgoPais;
   const hayMercado = !!m.merval || m.acciones.length > 0;
+  const acciones = m.acciones.map((a) => (
+    <li key={a.simbolo} title={a.nombre}>
+      <b>{a.simbolo}</b>
+      <span className="info-precio">{pesos(a.precio)}</span>
+      <span className={`info-var ${signo(a.variacion)}`}>{variacion(a.variacion)}</span>
+    </li>
+  ));
   return (
     <section className="inst-seccion info">
       <div className="inst-ancho">
-        <p className="inst-eyebrow oscuro">Información para nuestros clientes</p>
-        <h2>El día en el mercado</h2>
-
-        {hayIndices && (
-          <div className="info-bloque">
-            <h3>Índices financieros</h3>
-            <div className="info-grilla">
+        <div className="info-cabecera">
+          <div>
+            <p className="inst-eyebrow oscuro">Información para nuestros clientes</p>
+            <h2>El día en el mercado</h2>
+          </div>
+          {hayIndices && (
+            <div className="info-grilla" aria-label="Índices financieros">
               {m.riesgoPais && (
                 <div className="info-tile" title={`Riesgo país · ${dia(m.riesgoPais.fecha)}`}>
                   <span className="info-nombre">Riesgo país</span>
                   <b className="info-valor">{puntos(m.riesgoPais.valor)} <span className="info-unidad">pb</span></b>
-                  {m.riesgoPais.fecha && <small>{dia(m.riesgoPais.fecha)}</small>}
                 </div>
               )}
               {indices.map((i) => (
-                <div key={i.id} className="info-tile" title={i.nombre}>
+                <div key={i.id} className="info-tile" title={`${i.nombre} · ${dia(i.fecha)}`}>
                   <span className="info-nombre">{CORTO[i.id] ?? i.nombre}</span>
                   <b className="info-valor">{formatoIndicador(i)}</b>
-                  <small>{dia(i.fecha)}</small>
                 </div>
               ))}
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
         {hayMercado && (
-          <div className="info-bloque">
-            <h3>Mercado de acciones</h3>
-            <div className="info-mercado">
-              {m.merval && (
-                <div className="info-tile info-merval">
-                  <span className="info-nombre" title="MSCI Merval (BYMA)">Merval</span>
-                  <b className="info-valor">{puntos(m.merval.valor)}</b>
-                  <span className={`info-var ${signo(m.merval.variacion)}`}>{variacion(m.merval.variacion)}</span>
-                  {m.merval.fecha && <small>{hora(m.merval.fecha)}</small>}
+          <div className="info-cinta" aria-label="Mercado de acciones">
+            {m.merval && (
+              <div className="info-merval" title={`MSCI Merval (BYMA)${m.merval.fecha ? ` · ${hora(m.merval.fecha)}` : ''}`}>
+                <span>Merval</span>
+                <b>{puntos(m.merval.valor)}</b>
+                <span className={`info-var ${signo(m.merval.variacion)}`}>{variacion(m.merval.variacion)}</span>
+              </div>
+            )}
+            {m.acciones.length > 0 && (
+              <div className="info-cinta-ventana">
+                <div className="info-cinta-mover">
+                  <ul className="info-acciones">{acciones}</ul>
+                  <ul className="info-acciones" aria-hidden="true">{acciones}</ul>
                 </div>
-              )}
-              {m.acciones.length > 0 && (
-                <ul className="info-acciones">
-                  {m.acciones.map((a) => (
-                    <li key={a.simbolo}>
-                      <span><b>{a.simbolo}</b> <small>{a.nombre}</small></span>
-                      <span className="info-precio">{pesos(a.precio)}</span>
-                      <span className={`info-var ${signo(a.variacion)}`}>{variacion(a.variacion)}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         )}
 
         {medios.length > 0 && (
-          <div className="info-bloque">
-            <h3>Titulares de economía</h3>
-            <div className="info-medios">
-              {medios.map((t) => (
-                <div key={t.medio} className="info-medio">
-                  <h4>{t.medio}</h4>
-                  <ul>
-                    {t.noticias.map((n) => (
-                      <li key={n.link}>
-                        <a href={n.link} target="_blank" rel="noopener noreferrer">{n.titulo}</a>
-                        {n.fecha && <small>{hora(n.fecha)}</small>}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
+          <div className="info-medios" aria-label="Titulares de economía">
+            {medios.map((t) => (
+              <div key={t.medio} className="info-medio">
+                <h4>{t.medio}</h4>
+                <ul>
+                  {t.noticias.map((n) => (
+                    <li key={n.link}>
+                      <a href={n.link} target="_blank" rel="noopener noreferrer" title={n.titulo}>{n.titulo}</a>
+                      {n.fecha && <small>{hora(n.fecha)}</small>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         )}
 
         <p className="info-fuentes">
           Fuentes: BCRA, DolarApi, ArgentinaDatos, BYMA (índice MSCI Merval y acciones vía Data912), Yahoo Finance y las secciones de economía de La Nación, Clarín,
-          Infobae, Ámbito e iProfesional
-          (los titulares llevan a la nota en cada medio). Las cotizaciones del dólar se actualizan cada 10 minutos; los precios de acciones, índices bursátiles y
-          criptomonedas tienen hasta 20 minutos de demora. Pasando el mouse sobre una cotización se ven compra, venta y hora. Información de referencia, no constituye
-          recomendación de inversión.
+          Infobae, Ámbito e iProfesional. Dólar cada 10 minutos; acciones, índices y criptomonedas con hasta 20 minutos de demora. Información de referencia,
+          no constituye recomendación de inversión.
         </p>
       </div>
     </section>
