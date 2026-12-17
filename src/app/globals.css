@@ -160,25 +160,43 @@ header { flex-wrap: wrap; }
 @media (max-width: 760px) { .inst-logo { height: 60px; } .inst-fotos { grid-template-columns: 1fr; } }
 
 /* Contacto (página pública) y consultas web */
-.inst-contacto-pag { display: grid; grid-template-columns: 1.6fr 1fr; gap: 48px; }
-.inst-contacto-pag h1 { color: var(--marca); font-size: 32px; margin: 0 0 18px; }
-.inst-contacto-texto { color: var(--inst-medio); font-size: 17px; line-height: 1.9; }
-.inst-contacto-texto b { color: var(--marca); }
-.inst-form { display: grid; gap: 18px; margin-top: 28px; max-width: 640px; }
-.inst-form label { display: flex; flex-direction: column; gap: 4px; font-family: Georgia, serif; color: #6b7280; font-size: 15px; }
-.inst-form input, .inst-form textarea { border: 0; border-bottom: 1px solid #b8c0cc; border-radius: 0; background: transparent; padding: 8px 2px; font-size: 16px; }
-.inst-form input:focus, .inst-form textarea:focus { outline: none; border-bottom-color: var(--marca); }
-.inst-form button { justify-self: start; min-width: 220px; padding: 14px 24px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; background: var(--inst-oscuro); border-color: var(--inst-oscuro); }
+.inst-contacto-intro { max-width: 860px; margin: 0 0 36px; }
+.inst-contacto-intro p { color: var(--inst-medio); font-size: 17px; line-height: 1.75; margin: 0 0 12px; }
+.inst-contacto-intro b { color: var(--marca); }
+.inst-contacto-pag { display: grid; grid-template-columns: 1.55fr 1fr; gap: 28px; align-items: start; }
+.inst-contacto-form, .inst-contacto-datos { border-radius: 12px; padding: 30px 32px; }
+.inst-contacto-form { background: #fff; border: 1px solid #e2e5ea; border-top: 4px solid var(--marca); box-shadow: 0 10px 30px rgba(23,49,76,.07); }
+.inst-contacto-form h2, .inst-contacto-datos h2 { font-size: 22px; margin: 0 0 22px; }
+.inst-contacto-datos { background: linear-gradient(160deg, var(--inst-oscuro) 0%, var(--marca) 100%); color: #fff; }
+.inst-contacto-datos h2 { color: #fff; }
+.inst-form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.inst-form .ancho { grid-column: 1 / -1; }
+.inst-form label { display: flex; flex-direction: column; gap: 6px; color: var(--inst-medio); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+.inst-form input, .inst-form textarea { border: 1px solid #d3d9e2; border-radius: 8px; background: #f8f9fb; padding: 11px 13px; font-size: 16px; color: var(--texto); text-transform: none; letter-spacing: 0; font-weight: 400; transition: border-color .15s, box-shadow .15s, background .15s; }
+.inst-form textarea { resize: vertical; min-height: 140px; }
+.inst-form input:focus, .inst-form textarea:focus { outline: none; background: #fff; border-color: var(--marca); box-shadow: 0 0 0 3px rgba(23,49,76,.12); }
+.inst-form-pie { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 4px; }
+.inst-form-pie small { color: #6b7280; font-size: 13px; }
+.inst-form button { min-width: 200px; padding: 13px 24px; border-radius: 8px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; background: var(--inst-oscuro); border-color: var(--inst-oscuro); transition: background .15s, transform .15s; }
+.inst-form button:hover:not(:disabled) { background: var(--marca); transform: translateY(-1px); }
 .inst-trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.inst-enviado { background: #e8f6ee; border: 1px solid #a7dcbc; color: #17663a; border-radius: 8px; padding: 16px 18px; margin-top: 28px; font-weight: 600; }
-.inst-wa { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 32px; text-decoration: none; color: var(--texto); }
-.inst-wa svg { width: 220px; height: 220px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.15)); }
-.inst-wa span { font-family: Georgia, serif; font-style: italic; font-size: 16px; }
-.inst-wa:hover svg { transform: scale(1.03); }
+.inst-enviado { background: #e8f6ee; border: 1px solid #a7dcbc; color: #17663a; border-radius: 8px; padding: 16px 18px; margin: 0; font-weight: 600; }
+.inst-contacto-datos .inst-datos { gap: 20px; }
+.inst-contacto-datos .inst-datos li { display: flex; gap: 14px; align-items: flex-start; font-size: 15px; line-height: 1.45; color: rgba(255,255,255,.92); }
+.inst-contacto-datos .inst-datos svg { flex: none; width: 40px; height: 40px; padding: 10px; box-sizing: border-box; border-radius: 50%; background: rgba(255,255,255,.1); color: var(--acento); }
+.inst-contacto-datos .inst-datos li span { color: var(--acento); font-weight: 700; font-size: 11.5px; }
+.inst-contacto-datos .inst-datos a { color: #fff; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.inst-contacto-datos .inst-datos a:hover { text-decoration: underline; }
+.inst-wa { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 28px; padding: 12px 18px; border-radius: 999px; background: #25d366; color: #0b3d1f; text-decoration: none; font-weight: 700; transition: background .15s, transform .15s; }
+.inst-wa svg { width: 28px; height: 28px; flex: none; }
+.inst-wa span { font-size: 15px; }
+.inst-wa:hover { background: #2ee374; transform: translateY(-1px); }
+.inst-respuesta { margin: 16px 0 0; text-align: center; font-size: 13px; color: rgba(255,255,255,.7); }
 .inst-fotos-1 { grid-template-columns: 1fr; margin: 20px 0 0; }
 header .contador { display: inline-block; margin-left: 6px; background: #f5c26b; color: #1d2433; border-radius: 10px; padding: 0 7px; font-size: 12px; }
 .consulta { border-left: 4px solid var(--marca); } .consulta.leida { border-left-color: #d1d5db; opacity: .85; }
-@media (max-width: 760px) { .inst-contacto-pag { grid-template-columns: 1fr; } .inst-wa svg { width: 160px; height: 160px; } }
+@media (max-width: 860px) { .inst-contacto-pag { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .inst-form { grid-template-columns: 1fr; } .inst-contacto-form, .inst-contacto-datos { padding: 24px 20px; } .inst-form button { width: 100%; } .inst-contacto-intro p { font-size: 16px; } .inst-contacto-datos .inst-datos li { font-size: 14px; } .inst-contacto-datos .inst-datos svg { width: 36px; height: 36px; padding: 8px; } }
 .inst-datos a { color: var(--marca); font-weight: 600; }
 
 /* Información para clientes (Inicio público) */

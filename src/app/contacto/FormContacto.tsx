@@ -24,10 +24,13 @@ export default function FormContacto() {
     <form className="inst-form" onSubmit={enviar}>
       <label>Nombre *<input value={d.nombre} onChange={cambiar('nombre')} required maxLength={120} autoComplete="name" /></label>
       <label>Email *<input type="email" value={d.email} onChange={cambiar('email')} required maxLength={200} autoComplete="email" /></label>
-      <label>Mensaje<textarea value={d.mensaje} onChange={cambiar('mensaje')} rows={4} maxLength={5000} /></label>
+      <label className="ancho">Mensaje<textarea value={d.mensaje} onChange={cambiar('mensaje')} rows={6} maxLength={5000} /></label>
       <label className="inst-trampa" aria-hidden="true">Sitio web<input value={d.sitio} onChange={cambiar('sitio')} tabIndex={-1} autoComplete="off" /></label>
-      <button disabled={estado === 'enviando'}>{estado === 'enviando' ? 'Enviando…' : 'Enviar'}</button>
-      {error && <span className="mal">{error}</span>}
+      <div className="inst-form-pie">
+        <button disabled={estado === 'enviando'}>{estado === 'enviando' ? 'Enviando…' : 'Enviar'}</button>
+        <small>* Campos obligatorios</small>
+      </div>
+      {error && <span className="mal ancho">{error}</span>}
     </form>
   );
 }
