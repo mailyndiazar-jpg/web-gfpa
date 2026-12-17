@@ -25,8 +25,8 @@ export const ESTUDIO = {
 /** Inicio */
 export const PORTADA = {
   parrafos: [
-    'Desde 2009 acompañamos a empresarios y empresas en la gestión contable, impositiva, laboral y administrativa.',
-    'Trabajamos con una mirada integral, combinando experiencia profesional, tecnología y planificación para brindar respuestas claras y ayudar a nuestros clientes a tomar mejores decisiones.',
+    'Desde 2009 acompañamos a empresarios y empresas en la gestión contable, impositiva, laboral y administrativa. Somos un estudio que creció y crece a la par de nuevas empresas y nuevos emprendedores. Cada nuevo monotributista, responsable inscripto o sociedad comercial es una nueva gran empresa en potencia. Esa es nuestra forma de ver a nuestros clientes desde hace más de 15 años.',
+    'Trabajamos con una mirada integral, combinando experiencia profesional, tecnología y planificación para brindar respuestas claras y ayudar a nuestros clientes a tomar mejores decisiones. Tendrán soporte en materia contable, impositiva, laboral, notarial, seguros y legales al alcance y a medida de la necesidad del crecimiento de su empresa.',
   ],
   titulo: 'Lo importante son las soluciones, no los tecnicismos.',
   intro: 'Analizamos cada situación, anticipamos contingencias y acompañamos a nuestros clientes para que puedan entender dónde están parados, qué alternativas tienen y cuál es el impacto de cada decisión.',
