@@ -145,11 +145,18 @@ export const CLIENTES_TIPO = [
 /** Contacto */
 export const CONTACTO = {
   titulo: 'Contactanos',
-  parrafo1: 'Es posible comunicarse a través de las líneas telefónicas o del correo electrónico indicados en el encabezado y al pie de esta página. También se puede completar el formulario que se encuentra a continuación; la consulta será respondida a la brevedad. El equipo está disponible para responder cualquier pregunta sobre los servicios o para programar una cita para una consulta personalizada.',
+  parrafo1: 'Es posible comunicarse a través de las líneas telefónicas o del correo electrónico indicados en el encabezado y al pie de esta página. También se puede escribir por WhatsApp eligiendo abajo el tema de la consulta; será respondida a la brevedad. El equipo está disponible para responder cualquier pregunta sobre los servicios o para programar una cita para una consulta personalizada.',
   parrafo2: { antes: 'Brindamos un ', resaltado: 'servicio excepcional y existe un firme compromiso con la satisfacción de tus necesidades', despues: '. Un equipo de expertos está preparado para ayudar en cada etapa del proceso.' },
   whatsapp: 'CLICK ACÁ y contactanos',
   /** Títulos de las dos tarjetas de la página. */
-  formTitulo: 'Envianos tu consulta',
+  temasTitulo: '¿Sobre qué querés consultar?',
+  temasBajada: 'Elegí el tema y te abrimos WhatsApp con el mensaje listo para enviar.',
+  /** Botones de consulta: cada uno abre WhatsApp con el mensaje ya escrito, así se sabe el tema. */
+  temas: [
+    { titulo: 'Monotributo', texto: 'Altas, recategorizaciones, facturación y pagos.', mensaje: 'Hola, quiero hacer una consulta sobre MONOTRIBUTO.' },
+    { titulo: 'Responsable Inscripto', texto: 'IVA, Ganancias, Ingresos Brutos y presentaciones.', mensaje: 'Hola, quiero hacer una consulta sobre RESPONSABLE INSCRIPTO.' },
+    { titulo: 'Sociedad Comercial', texto: 'Constitución, contabilidad e impuestos de tu empresa.', mensaje: 'Hola, quiero hacer una consulta sobre SOCIEDAD COMERCIAL.' },
+  ],
   datosTitulo: 'Datos de contacto',
   respuesta: 'Respondemos en menos de 24 horas.',
 };

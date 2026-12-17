@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import FormContacto from './contacto/FormContacto';
 import { InfoMercado, PanelAccesos, PanelCotizaciones, datosInicio } from './InfoClientes';
 import { CLIENTES_TIPO, CONTACTO, ESTUDIO, IMAGENES, NOSOTROS, PILARES, PORTADA, SECTORES, SERVICIOS, VIDEOS } from '@/core/estudio';
 
@@ -216,8 +215,16 @@ export function Contacto() {
           </div>
           <div className="inst-contacto-pag">
             <div className="inst-contacto-form">
-              <h2>{CONTACTO.formTitulo}</h2>
-              <FormContacto />
+              <h2>{CONTACTO.temasTitulo}</h2>
+              <p className="inst-temas-bajada">{CONTACTO.temasBajada}</p>
+              <div className="inst-temas">
+                {CONTACTO.temas.map((t) => (
+                  <a key={t.titulo} className="inst-tema" href={`${ESTUDIO.whatsapp}?text=${encodeURIComponent(t.mensaje)}`} target="_blank" rel="noopener noreferrer">
+                    <div><b>{t.titulo}</b><small>{t.texto}</small></div>
+                    <span>Consultar <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+                  </a>
+                ))}
+              </div>
             </div>
             <aside className="inst-contacto-datos">
               <h2>{CONTACTO.datosTitulo}</h2>
