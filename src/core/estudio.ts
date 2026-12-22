@@ -18,6 +18,7 @@ export const ESTUDIO = {
     { href: '/', texto: 'Inicio' },
     { href: '/nosotros', texto: 'Nosotros' },
     { href: '/servicios', texto: 'Servicios' },
+    { href: '/diagnostico-fiscal', texto: 'Diagnóstico Fiscal' },
     { href: '/contacto', texto: 'Contacto' },
   ],
 };
@@ -160,6 +161,85 @@ export const CONTACTO = {
   datosTitulo: 'Datos de contacto',
   respuesta: 'Respondemos en menos de 24 horas.',
 };
+
+/** Diagnóstico Fiscal: textos y preguntas. El mensaje de WhatsApp se arma en src/core/diagnostico.ts. */
+export const DIAGNOSTICO = {
+  ruta: '/diagnostico-fiscal',
+  nombre: 'Diagnóstico Fiscal',
+  /** Página de política de privacidad. Cuando exista, se pone acá su dirección (por ejemplo '/privacidad') y la casilla la enlaza sola. */
+  privacidad: null as string | null,
+  /** Bloque de la página de inicio. */
+  portada: {
+    texto: 'Conocé el estado de tu situación impositiva y detectá oportunidades de mejora.',
+    boton: 'Realizar diagnóstico',
+  },
+  intro: {
+    titulo: '¿Sabés realmente cómo está tu situación fiscal?',
+    parrafos: [
+      'Tu estructura fiscal puede tener oportunidades de mejora que todavía no estás aprovechando.',
+      'En GFPA Consultores te ayudamos a identificar posibles inconsistencias, riesgos y oportunidades de optimización en tu situación impositiva.',
+      'Respondé unas preguntas breves y nuestro equipo podrá conocer tu situación para orientarte profesionalmente.',
+    ],
+    destacado: 'Completá tu diagnóstico inicial. Es simple, confidencial y sin compromiso.',
+    boton: 'Iniciar diagnóstico',
+    duracion: 'Entre 2 y 3 minutos',
+  },
+  /** Las preguntas de cada paso. "mensaje" es el nombre con el que sale cada respuesta en el WhatsApp. */
+  pasos: [
+    {
+      titulo: 'Tu actividad',
+      preguntas: [
+        { id: 'situacion', mensaje: 'Situación impositiva', texto: '¿Cuál es tu situación impositiva actual?', opciones: ['Monotributista', 'Responsable Inscripto', 'Sociedad (SRL, SA, SAS u otra)', 'Persona física sin actividad registrada', 'No estoy seguro', 'Otra situación'] },
+        { id: 'actividad', mensaje: 'Actividad', texto: '¿Cuál es tu actividad principal?', opciones: ['Comercio', 'Servicios', 'Industria', 'Actividad profesional', 'Construcción', 'Gastronomía', 'Transporte y logística', 'Actividad agropecuaria', 'Otra'] },
+        { id: 'jurisdiccion', mensaje: 'Jurisdicción', texto: '¿Dónde desarrollás tu actividad?', opciones: ['Provincia de Buenos Aires', 'Ciudad Autónoma de Buenos Aires', 'En varias provincias', 'En todo el país', 'En el exterior', 'Otra jurisdicción'] },
+      ],
+    },
+    {
+      titulo: 'Tu estructura',
+      preguntas: [
+        { id: 'empleados', mensaje: 'Empleados', texto: '¿Tenés empleados registrados?', opciones: ['Sí', 'No', 'Estoy pensando en incorporar personal'] },
+        { id: 'contador', mensaje: 'Contador actual', texto: '¿Tenés contador o estudio contable actualmente?', opciones: ['Sí, tengo contador', 'No, actualmente no tengo', 'Estoy buscando cambiar de estudio contable', 'Tengo contador, pero necesito una segunda opinión'] },
+        { id: 'administracion', mensaje: 'Administración', texto: '¿Cómo llevás actualmente la administración de tu negocio?', opciones: ['Tengo todo organizado y actualizado', 'Tengo algunas cuestiones pendientes', 'Me cuesta mantener el orden administrativo', 'Necesito profesionalizar la administración', 'No tengo un sistema definido'] },
+      ],
+    },
+    {
+      titulo: 'Tu situación fiscal',
+      preguntas: [
+        { id: 'fiscal', mensaje: 'Situación fiscal', texto: '¿Cómo describirías tu situación fiscal actual?', opciones: ['Está ordenada y al día', 'Tengo algunas dudas sobre mis obligaciones', 'Tengo impuestos o presentaciones pendientes', 'Tengo deudas o intimaciones', 'No tengo claridad sobre mi situación'] },
+        { id: 'revision', mensaje: 'Revisión impositiva', texto: '¿Realizás revisiones periódicas de tu estructura impositiva?', opciones: ['Sí, periódicamente', 'Solamente cuando surge algún problema', 'No, nunca hice una revisión integral', 'No estoy seguro'] },
+        { id: 'necesidades', mensaje: 'Mis necesidades', texto: '¿Qué aspecto te gustaría mejorar o resolver?', varias: true, opciones: ['Revisar mi carga tributaria', 'Detectar posibles riesgos fiscales', 'Ordenar mis obligaciones impositivas', 'Revisar mi estructura societaria', 'Mejorar la administración de mi empresa', 'Revisar costos laborales y cargas sociales', 'Cambiar de contador o estudio contable', 'Obtener asesoramiento integral', 'Otro'] },
+      ],
+    },
+  ] as PasoDiagnostico[],
+  datos: {
+    paso: 'Tus datos',
+    titulo: '¡Ya estamos llegando al final!',
+    texto: 'Dejanos tus datos para que nuestro equipo pueda recibir tu diagnóstico y ponerse en contacto.',
+    comentario: '¿Querés contarnos algo más sobre tu situación?',
+    acepto: 'Acepto que GFPA Consultores utilice estos datos para responder mi consulta y contactarme en relación con el diagnóstico solicitado.',
+  },
+  final: {
+    paso: 'Envío',
+    aviso: 'Falta un último paso',
+    titulo: 'Tu diagnóstico está listo para ser enviado',
+    parrafos: [
+      'Gracias por confiar en GFPA Consultores.',
+      'Ya tenemos una primera aproximación a tu situación. Enviá tus respuestas a nuestro equipo para que podamos analizar tu consulta y orientarte.',
+    ],
+    boton: 'Enviar mi diagnóstico por WhatsApp',
+    /** Instrucciones junto al botón, antes y después de tocarlo. */
+    pendiente: { titulo: 'Todavía no recibimos tu consulta.', texto: 'Para finalizar, tocá el botón verde. Se abre tu WhatsApp con el mensaje ya escrito: ahí solo tenés que tocar enviar.' },
+    abierto: { titulo: '¿Ya tocaste enviar en WhatsApp?', texto: 'Tu consulta nos llega recién cuando enviás el mensaje. Si no lo enviaste, volvé a tocar el botón verde.' },
+  },
+  cierre: {
+    frase: 'La tecnología nos ayuda a detectar. Nuestra experiencia profesional nos permite interpretar y asesorar.',
+    firma: 'GFPA Consultores',
+    lema: '15 años junto a las Pymes Argentinas.',
+  },
+};
+
+export type PreguntaDiagnostico = { id: string; mensaje: string; texto: string; opciones: string[]; varias?: boolean };
+export type PasoDiagnostico = { titulo: string; preguntas: PreguntaDiagnostico[] };
 
 /** Fotos de la web anterior. Las de Pexels son de uso libre; las otras se toman del servidor de la web vieja. */
 const pexels = (id: number) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=940`;

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { InfoMercado, PanelAccesos, PanelCotizaciones, datosInicio } from './InfoClientes';
-import { CLIENTES_TIPO, CONTACTO, ESTUDIO, IMAGENES, NOSOTROS, PILARES, PORTADA, SECTORES, SERVICIOS, VIDEOS } from '@/core/estudio';
+import { CLIENTES_TIPO, CONTACTO, DIAGNOSTICO, ESTUDIO, IMAGENES, NOSOTROS, PILARES, PORTADA, SECTORES, SERVICIOS, VIDEOS } from '@/core/estudio';
 
 /*
  * Páginas públicas del estudio (lo que se ve sin haber iniciado sesión), una por pantalla
@@ -51,6 +51,19 @@ export async function Inicio() {
           </div>
           <PanelCotizaciones d={d} />
           <PanelAccesos />
+        </div>
+      </section>
+
+      <section className="diag-acceso" data-drp-evitar>
+        <div className="inst-ancho">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3M9 3h6v3H9zM8.5 13.5l2.5 2.5 4.5-5" />
+          </svg>
+          <div>
+            <h2>{DIAGNOSTICO.nombre}</h2>
+            <p>{DIAGNOSTICO.portada.texto}</p>
+          </div>
+          <Link className="btn" href={DIAGNOSTICO.ruta}>{DIAGNOSTICO.portada.boton}</Link>
         </div>
       </section>
 
