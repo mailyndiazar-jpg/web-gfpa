@@ -12,6 +12,8 @@ export const ESTUDIO = {
   telefono: '+54 9 11 5753-9885',
   whatsapp: 'https://wa.me/5491157539885',
   email: 'contacto@gfpaconsultores.com.ar',
+  razonSocial: 'GFPA CONSULTORES SRL',
+  cuit: '30-71806162-4',
   desde: 2009,
   /** Páginas públicas (se ven sin iniciar sesión). */
   paginas: [
@@ -166,8 +168,8 @@ export const CONTACTO = {
 export const DIAGNOSTICO = {
   ruta: '/diagnostico-fiscal',
   nombre: 'Diagnóstico Fiscal',
-  /** Página de política de privacidad. Cuando exista, se pone acá su dirección (por ejemplo '/privacidad') y la casilla la enlaza sola. */
-  privacidad: null as string | null,
+  /** Página de política de privacidad que enlaza la casilla de aceptación (con null, la casilla no la menciona). */
+  privacidad: '/privacidad' as string | null,
   /** Bloque de la página de inicio. */
   portada: {
     texto: 'Conocé el estado de tu situación impositiva y detectá oportunidades de mejora.',
@@ -240,6 +242,66 @@ export const DIAGNOSTICO = {
 
 export type PreguntaDiagnostico = { id: string; mensaje: string; texto: string; opciones: string[]; varias?: boolean };
 export type PasoDiagnostico = { titulo: string; preguntas: PreguntaDiagnostico[] };
+
+/**
+ * Política de privacidad (Ley 25.326). Describe lo que la web hace de verdad con los datos: si se suma un formulario,
+ * una base de datos, estadísticas o un proveedor nuevo, hay que actualizar este texto y la fecha.
+ * En los párrafos, el texto antes de "::" se muestra en negrita.
+ */
+export const PRIVACIDAD: { titulo: string; actualizacion: string; intro: string; secciones: SeccionPrivacidad[] } = {
+  titulo: 'Política de privacidad',
+  actualizacion: '22 de diciembre de 2026',
+  intro: 'En GFPA Consultores usamos tus datos personales para responder tu consulta y contactarte. No los vendemos. Esta política explica qué datos recibimos a través de la web, para qué los usamos y cómo podés ejercer tus derechos según la Ley 25.326 de Protección de los Datos Personales.',
+  secciones: [
+    { titulo: 'Quién es responsable de tus datos', parrafos: [
+      `${ESTUDIO.razonSocial}, CUIT ${ESTUDIO.cuit}, con domicilio en ${ESTUDIO.direccion}. Para cualquier tema sobre tus datos, escribinos a ${ESTUDIO.email}.`,
+    ] },
+    { titulo: 'Qué datos recibimos y para qué', parrafos: [
+      'Diagnóstico Fiscal.::Te pedimos nombre y apellido, empresa o actividad, teléfono y correo electrónico, además de tus respuestas sobre tu actividad y tu situación fiscal. Podés agregar un comentario. Usamos esos datos para analizar tu consulta, orientarte y contactarte en relación con el diagnóstico.',
+      'Tus respuestas quedan en la pestaña de tu navegador mientras completás el cuestionario. La web no las guarda en sus servidores. Las recibimos únicamente cuando vos enviás el mensaje desde tu WhatsApp.',
+      'Contacto.::Los botones de consulta abren WhatsApp con un mensaje ya escrito. Si lo enviás, o si nos escribís por correo, recibimos tu número o dirección y lo que nos cuentes.',
+      'Asistente Dr. P.::Cuando le hacés una consulta, el texto se envía a Google (Gemini) para preparar la respuesta y a Tavily para buscar información pública. Google puede usar esas consultas para mejorar sus productos, y su personal puede leerlas. La web no guarda la conversación. No escribas ahí datos personales, claves ni datos de tus clientes: para tu caso particular, contactanos directamente.',
+      'Datos técnicos.::Al visitar la web, nuestro proveedor de alojamiento recibe tu dirección IP y datos de tu navegador, necesarios para mostrar el sitio y mantenerlo seguro.',
+    ] },
+    { titulo: 'Si no querés darnos tus datos', parrafos: [
+      'Darnos tus datos es voluntario. Los campos obligatorios del Diagnóstico Fiscal son los que necesitamos para responderte; sin ellos no vas a poder completarlo. Si los datos son inexactos, es posible que no podamos contactarte u orientarte bien.',
+      'No te pedimos datos sensibles, como los de salud, religión, opiniones políticas o afiliación sindical. Te pedimos que no los incluyas, ni tampoco tu clave fiscal u otras contraseñas.',
+    ] },
+    { titulo: 'Quiénes más intervienen', parrafos: [
+      'Acceden a tu consulta las personas de nuestro equipo que la atienden. Además, la web usa servicios de otras empresas, que tratan datos según sus propias políticas:',
+    ], lista: [
+      'WhatsApp (Meta):::recibir tu diagnóstico o tu consulta.',
+      'Vercel:::alojar la web.',
+      'Google:::mapa de la oficina, videos de YouTube, íconos de sitios y respuestas del Dr. P.',
+      'Tavily:::búsquedas del Dr. P.',
+      'jsDelivr, Amazon CloudFront y Pexels:::cargar imágenes y componentes de la web.',
+    ], cierre: 'También podemos entregar datos cuando una ley o una autoridad competente lo exija.' },
+    { titulo: 'Datos fuera de la Argentina', parrafos: [
+      'Algunos de estos proveedores procesan datos en otros países, entre ellos Estados Unidos, que no figura en la lista argentina de países con nivel adecuado de protección. Al aceptar el uso de tus datos en el Diagnóstico Fiscal, prestás también tu consentimiento para esa transferencia, con la finalidad de recibir y responder tu consulta.',
+    ] },
+    { titulo: 'Cuánto tiempo los conservamos', parrafos: [
+      'No guardamos tus consultas en una base de datos. Lo que nos enviás queda en la conversación de WhatsApp o en el correo por el que nos escribiste, y podés pedirnos que lo borremos. Si pasás a ser cliente, conservamos la información durante la relación profesional y los plazos que exija la ley.',
+    ] },
+    { titulo: 'Cookies y almacenamiento en tu navegador', parrafos: [
+      'La web no usa cookies propias de publicidad ni de seguimiento. Guarda en tu navegador tus respuestas del Diagnóstico Fiscal, que se borran al cerrar la pestaña, y tu preferencia sobre dónde mostrar u ocultar al Dr. P. Los mapas y videos de Google pueden usar sus propias cookies o tecnologías similares.',
+    ] },
+    { titulo: 'Cómo los protegemos', parrafos: [
+      'La web usa conexión cifrada (HTTPS). Aplicamos medidas técnicas y organizativas para evitar la pérdida, la alteración o el acceso no autorizado a tus datos, y nuestro equipo tiene deber de confidencialidad.',
+    ] },
+    { titulo: 'Tus derechos', parrafos: [
+      `Podés pedirnos acceder a tus datos, corregirlos, actualizarlos o suprimirlos. También podés retirar tu consentimiento o pedir que no te contactemos más. Escribinos a ${ESTUDIO.email} y acreditá tu identidad.`,
+    ], lista: [
+      'Acceso:::respondemos dentro de los 10 días corridos. Es gratuito a intervalos no inferiores a seis meses, salvo que acredites un interés legítimo.',
+      'Corrección, actualización o supresión:::la hacemos dentro de los 5 días hábiles, sin cargo. No procede suprimir datos que debamos conservar por obligación legal.',
+    ],
+    // Leyenda obligatoria (Resolución AAIP 14/2018, art. 3): va textual, no se modifica.
+    leyenda: 'LA AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.' },
+    { titulo: 'Cambios en esta política', parrafos: [
+      'Si cambiamos esta política, publicamos la nueva versión en esta página con su fecha de actualización.',
+    ] },
+  ],
+};
+export type SeccionPrivacidad = { titulo: string; parrafos: string[]; lista?: string[]; cierre?: string; leyenda?: string };
 
 /** Fotos de la web anterior. Las de Pexels son de uso libre; las otras se toman del servidor de la web vieja. */
 const pexels = (id: number) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=940`;

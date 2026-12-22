@@ -9,6 +9,7 @@ Sitio institucional del estudio (Inicio, Nosotros, Servicios, Diagnóstico Fisca
   Requiere `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` en Vercel (ver `.env.example`).
 - Diagnóstico Fiscal (`/diagnostico-fiscal`): textos y preguntas en `DIAGNOSTICO` (`src/core/estudio.ts`), mensaje de WhatsApp y
   validaciones en `src/core/diagnostico.ts`. No guarda nada en el servidor: las respuestas salen por el WhatsApp del visitante.
+- Política de privacidad (`/privacidad`): texto en `PRIVACIDAD` (`src/core/estudio.ts`). Actualizarla si la web suma formularios, bases de datos o proveedores.
 - Dr. P y el Sabueso de ARCA (`public/asistente`): las consultas (`src/app/api/drp`) se prenden solas cuando están
   cargadas `GEMINI_API_KEY` y `TAVILY_API_KEY` en Vercel.
 
