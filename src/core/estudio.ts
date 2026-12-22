@@ -219,13 +219,17 @@ export const DIAGNOSTICO = {
     acepto: 'Acepto que GFPA Consultores utilice estos datos para responder mi consulta y contactarme en relación con el diagnóstico solicitado.',
   },
   final: {
+    paso: 'Envío',
+    aviso: 'Falta un último paso',
     titulo: 'Tu diagnóstico está listo para ser enviado',
     parrafos: [
       'Gracias por confiar en GFPA Consultores.',
       'Ya tenemos una primera aproximación a tu situación. Enviá tus respuestas a nuestro equipo para que podamos analizar tu consulta y orientarte.',
     ],
     boton: 'Enviar mi diagnóstico por WhatsApp',
-    ayuda: 'Se abre tu WhatsApp con el mensaje ya escrito. Solo falta que toques enviar.',
+    /** Instrucciones junto al botón, antes y después de tocarlo. */
+    pendiente: { titulo: 'Todavía no recibimos tu consulta.', texto: 'Para finalizar, tocá el botón verde. Se abre tu WhatsApp con el mensaje ya escrito: ahí solo tenés que tocar enviar.' },
+    abierto: { titulo: '¿Ya tocaste enviar en WhatsApp?', texto: 'Tu consulta nos llega recién cuando enviás el mensaje. Si no lo enviaste, volvé a tocar el botón verde.' },
   },
   cierre: {
     frase: 'La tecnología nos ayuda a detectar. Nuestra experiencia profesional nos permite interpretar y asesorar.',

@@ -10,7 +10,7 @@ import { DATOS_VACIOS, MAX_COMENTARIO, PREGUNTAS, enlaceWhatsApp, mensajeWhatsAp
  */
 
 const { pasos, intro, datos: TX, final } = DIAGNOSTICO;
-const NOMBRES_PASOS = [...pasos.map((p) => p.titulo), TX.paso];
+const NOMBRES_PASOS = [...pasos.map((p) => p.titulo), TX.paso, final.paso];
 /** Pantallas: -1 presentación, 0 a 8 preguntas, 9 datos, 10 envío. */
 const INTRO = -1, PANTALLA_DATOS = PREGUNTAS.length, PANTALLA_FINAL = PREGUNTAS.length + 1;
 const CLAVE = 'gfpa-diagnostico';
@@ -53,7 +53,8 @@ const ICONOS: Record<string, string> = {
   'Obtener asesoramiento integral': BALANZA,
   'Otro': PUNTOS,
 };
-const ICONOS_PASOS = [MALETIN, EDIFICIO, BALANZA, PERSONA];
+const ENVIO = 'M21 3L10 14M21 3l-7 18-4-7-7-4z';
+const ICONOS_PASOS = [MALETIN, EDIFICIO, BALANZA, PERSONA, ENVIO];
 
 const CAMPOS: { id: Exclude<CampoObligatorio, 'acepta'>; nombre: string; tipo: string; auto: string }[] = [
   { id: 'nombre', nombre: 'Nombre y apellido', tipo: 'text', auto: 'name' },
@@ -90,6 +91,7 @@ export default function Diagnostico() {
   const [errores, setErrores] = useState<Partial<Record<CampoObligatorio, string>>>({});
   const [borrar, setBorrar] = useState(false);
   const [aviso, setAviso] = useState('');
+  const [abierto, setAbierto] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
   const espera = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -118,7 +120,7 @@ export default function Diagnostico() {
     clearTimeout(espera.current);
     movido.current = true;
     setAtras(a < pantalla);
-    setError(''); setErrores({}); setBorrar(false); setAviso('');
+    setError(''); setErrores({}); setBorrar(false); setAviso(''); setAbierto(false);
     if (a === PANTALLA_FINAL) setCorrigiendo(false);
     setPantalla(a);
   }
@@ -189,15 +191,16 @@ export default function Diagnostico() {
   }
 
   const q = PREGUNTAS[pantalla];
-  const paso = q ? q.paso : pasos.length;
   const listo = pantalla === PANTALLA_FINAL;
+  const paso = q ? q.paso : pasos.length + (listo ? 1 : 0);
   /** Avance (0 a 1) dentro de cada paso, contando la pregunta que se está respondiendo. */
   const avance = (i: number) => {
-    if (listo || i < paso) return 1;
+    if (i < paso) return 1;
     if (i > paso) return 0;
     return q ? (pasos[i].preguntas.findIndex((x) => x.id === q.id) + 1) / pasos[i].preguntas.length : 0.5;
   };
-  const porcentaje = listo ? 100 : Math.round(((pantalla + (r[q?.id]?.length ? 1 : 0)) / (PREGUNTAS.length + 1)) * 100);
+  /** Nunca llega a 100: el último paso, enviar el mensaje, ocurre en WhatsApp. */
+  const porcentaje = Math.round(((pantalla + (r[q?.id]?.length ? 1 : 0)) / (PREGUNTAS.length + 2)) * 100);
 
   return (
     <section className="diag-cuerpo" ref={caja}>
@@ -209,9 +212,9 @@ export default function Diagnostico() {
           </div>
           <ol className="diag-pasos">
             {NOMBRES_PASOS.map((n, i) => {
-              const hecho = listo || i < paso;
+              const hecho = i < paso;
               return (
-                <li key={n} className={hecho ? 'hecho' : i === paso ? 'actual' : undefined} aria-current={!listo && i === paso ? 'step' : undefined}>
+                <li key={n} className={hecho ? 'hecho' : i === paso ? 'actual' : undefined} aria-current={i === paso ? 'step' : undefined}>
                   <Trazo d={hecho ? TILDE : ICONOS_PASOS[i]} />
                   <span>{n}</span>
                 </li>
@@ -253,7 +256,7 @@ export default function Diagnostico() {
 
           {pantalla === PANTALLA_DATOS && (
             <form onSubmit={completar} noValidate>
-              <p className="diag-cuenta">Paso {NOMBRES_PASOS.length} de {NOMBRES_PASOS.length}<span>{TX.paso}</span></p>
+              <p className="diag-cuenta">Paso {paso + 1} de {NOMBRES_PASOS.length}<span>{TX.paso}</span></p>
               <h1 ref={titulo} tabIndex={-1}>{TX.titulo}</h1>
               <p className="diag-ayuda">{TX.texto}</p>
               <div className="diag-campos">
@@ -280,36 +283,38 @@ export default function Diagnostico() {
               </div>
               <div className="diag-botones">
                 <button type="button" className="diag-boton diag-boton-borde" onClick={() => (corrigiendo && !Object.keys(validarDatos(d)).length ? ir(PANTALLA_FINAL) : ir(pantalla - 1))}><Trazo d={FLECHA_ATRAS} />Anterior</button>
-                <button type="submit" className="diag-boton">{corrigiendo ? 'Guardar' : 'Finalizar'}<Trazo d={FLECHA} /></button>
+                <button type="submit" className="diag-boton">{corrigiendo ? 'Guardar' : 'Continuar'}<Trazo d={FLECHA} /></button>
               </div>
             </form>
           )}
 
           {listo && (
             <>
-              <Trazo d={TILDE} clase="diag-listo" />
+              <p className="diag-cuenta">Paso {paso + 1} de {NOMBRES_PASOS.length}<span>{final.aviso}</span></p>
               <h1 ref={titulo} tabIndex={-1} className="diag-titulo-final">{final.titulo}</h1>
               {final.parrafos.map((p) => <p key={p} className="diag-ayuda">{p}</p>)}
-              <a className="diag-boton diag-boton-wa" href={enlaceWhatsApp(r, d)} target="_blank" rel="noopener noreferrer">
+              <p className="diag-pendiente" role="status"><b>{(abierto ? final.abierto : final.pendiente).titulo}</b> {(abierto ? final.abierto : final.pendiente).texto}</p>
+              <a className="diag-boton diag-boton-wa" onClick={() => setAbierto(true)} href={enlaceWhatsApp(r, d)} target="_blank" rel="noopener noreferrer">
                 <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z" /></svg>
                 {final.boton}
               </a>
-              <p className="diag-nota">{final.ayuda}</p>
               <p className="diag-nota">¿No se abre? <button type="button" className="diag-enlace" onClick={copiar}>Copiar el mensaje</button> <span role="status">{aviso}</span></p>
-              <h2 className="diag-resumen-titulo">Revisá tus respuestas</h2>
-              <dl className="diag-resumen">
-                {PREGUNTAS.map((x, i) => (
-                  <div key={x.id}>
-                    <dt>{x.mensaje}</dt><dd>{x.varias ? <ul>{r[x.id]?.map((o) => <li key={o}>{o}</li>)}</ul> : r[x.id]?.[0]}</dd>
-                    <button type="button" className="diag-enlace" aria-label={`Corregir: ${x.mensaje}`} onClick={() => corregir(i)}>Corregir</button>
+              <details className="diag-revisar">
+                <summary>Revisar o corregir mis respuestas</summary>
+                <dl className="diag-resumen">
+                  {PREGUNTAS.map((x, i) => (
+                    <div key={x.id}>
+                      <dt>{x.mensaje}</dt><dd>{x.varias ? <ul>{r[x.id]?.map((o) => <li key={o}>{o}</li>)}</ul> : r[x.id]?.[0]}</dd>
+                      <button type="button" className="diag-enlace" aria-label={`Corregir: ${x.mensaje}`} onClick={() => corregir(i)}>Corregir</button>
+                    </div>
+                  ))}
+                  <div>
+                    <dt>{TX.paso}</dt>
+                    <dd><ul>{CAMPOS.map((c) => <li key={c.id}>{d[c.id]}</li>)}{d.comentario.trim() && <li className="diag-comentario">{d.comentario}</li>}</ul></dd>
+                    <button type="button" className="diag-enlace" aria-label="Corregir: tus datos" onClick={() => corregir(PANTALLA_DATOS)}>Corregir</button>
                   </div>
-                ))}
-                <div>
-                  <dt>{TX.paso}</dt>
-                  <dd><ul>{CAMPOS.map((c) => <li key={c.id}>{d[c.id]}</li>)}{d.comentario.trim() && <li className="diag-comentario">{d.comentario}</li>}</ul></dd>
-                  <button type="button" className="diag-enlace" aria-label="Corregir: tus datos" onClick={() => corregir(PANTALLA_DATOS)}>Corregir</button>
-                </div>
-              </dl>
+                </dl>
+              </details>
             </>
           )}
         </div>
