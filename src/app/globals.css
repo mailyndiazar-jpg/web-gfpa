@@ -469,3 +469,14 @@ header .contador { display: inline-block; margin-left: 6px; background: #f5c26b;
 }
 @media (max-width: 360px) { .diag-opciones.cortas .diag-opcion { padding: 8px; gap: 7px; font-size: 13.5px; } .diag-opciones.cortas .diag-opcion-icono { width: 22px; height: 22px; } }
 @media (prefers-reduced-motion: reduce) { .diag-pantalla, .diag-boton-wa { animation: none; } .diag-barra i { transition: none; } }
+
+/* Política de privacidad */
+.legal { background: #fff; padding: 44px 0 56px; }
+.legal .inst-ancho > * { max-width: 760px; }
+.legal h2 { font-size: 22px; margin: 34px 0 10px; }
+.legal p, .legal li { font-size: 16px; line-height: 1.65; margin: 0 0 12px; }
+.legal ul { margin: 0 0 12px; padding-left: 20px; } .legal li { margin-bottom: 6px; }
+.legal a { color: var(--inst-medio); font-weight: 600; overflow-wrap: anywhere; }
+.legal .legal-fecha { font-size: 14px; color: #5b6475; }
+.legal .legal-intro { font-size: 18px; }
+.legal .legal-leyenda { margin-top: 18px; padding: 16px 20px; border-radius: 10px; background: #eef1f6; font-size: 15px; }

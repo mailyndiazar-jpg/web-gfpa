@@ -32,7 +32,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <span>Email: <a href={`mailto:${ESTUDIO.email}`}>{ESTUDIO.email}</a></span>
           </div>
           <iframe className="inst-mapa" src={MAPA} title="Mapa de la oficina" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
-          <small>© {ESTUDIO.desde}-{new Date().getFullYear()} Todos los derechos reservados. GFPA CONSULTORES</small>
+          <small>© {ESTUDIO.desde}-{new Date().getFullYear()} Todos los derechos reservados. GFPA CONSULTORES · <Link href="/privacidad">Política de privacidad</Link></small>
         </footer>
         {/* Dr. P y el Sabueso de ARCA (public/asistente). Las consultas (src/app/api/drp) se prenden solas cuando
             están cargadas GEMINI_API_KEY y TAVILY_API_KEY en Vercel; sin ellas, el Dr. P solo saluda y reacciona. */}
