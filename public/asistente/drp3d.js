@@ -698,11 +698,36 @@ micB.addEventListener('click', () => {
   rec.onend = () => { micB.classList.remove('rec'); rec = null; if (ta.value.trim()) form.requestSubmit(); };
   micB.classList.add('rec'); rec.start();
 });
-function stopVoice() { try { tts && tts.stop(); } catch (_) {} try { speechSynthesis.cancel(); } catch (_) {} }
-function speak(text) {
+/* Voz de hombre: el navegador no dice si una voz es masculina o femenina, así que se reconoce por su nombre
+   (lista de https://github.com/readium/speech). Primero la argentina, después las latinoamericanas y al final
+   las de España. Si el equipo no tiene ninguna de hombre, se usa la que haya en un tono más grave. */
+const VOZ_HOMBRE = /\b(tomas|diego|mateo|lorenzo|jorge|raul|juan|gonzalo|carlos|alonso|marcelo|luis|rodrigo|andres|federico|roberto|mario|alex|victor|emilio|sebastian|manuel|alvaro|pablo|javier)\b|google espanol( [35]\b.*)?$|chrome os espanol [35]$|estados unidos [34]\b|es-(es-x-ee[df]|us-x-es[df])\b/;
+const VOZ_HOMBRE_BASICA = /^(eddy|reed|rocko)\b/;
+function elegirVoz() {
+  const puntaje = v => {
+    const n = v.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), l = v.lang.replace('_', '-').toLowerCase();
+    return (VOZ_HOMBRE.test(n) ? 100 : VOZ_HOMBRE_BASICA.test(n) ? 50 : 0) + (l === 'es-ar' ? 20 : l === 'es-es' ? 0 : 10) + (/natural/.test(n) ? 5 : 0);
+  };
+  const mejor = speechSynthesis.getVoices().filter(v => /^es\b/i.test(v.lang.replace('_', '-'))).map(v => ({ v, p: puntaje(v) })).sort((a, b) => b.p - a.p)[0];
+  return { voz: mejor ? mejor.v : null, hombre: !!mejor && mejor.p >= 50 };
+}
+if ('speechSynthesis' in window) speechSynthesis.getVoices(); // el navegador las carga de a poco: se piden de entrada
+let lectura = 0;
+function stopVoice() { lectura++; try { tts && tts.stop(); } catch (_) {} try { speechSynthesis.cancel(); } catch (_) {} }
+async function speak(text) {
   const plain = text.replace(/https?:\/\/\S+/g, '').slice(0, 1900);
   if (tts) return tts.speak(plain).catch(() => {});
-  if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(plain); u.lang = 'es-AR'; const v = speechSynthesis.getVoices().find(v => /^es/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+  if (!('speechSynthesis' in window)) return;
+  stopVoice(); const esta = lectura;
+  if (!speechSynthesis.getVoices().length) await new Promise(ok => { speechSynthesis.addEventListener('voiceschanged', ok, { once: true }); setTimeout(ok, 1000); });
+  if (esta !== lectura) return;
+  const { voz, hombre } = elegirVoz();
+  // Se lee por frases: Chrome corta las voces de Google cuando el texto es largo.
+  for (const parte of plain.match(/[^\n]{1,180}[.!?:;](?=\s|$)|[^\n]{1,180}(?=\s|$)|\S+/g) || []) {
+    if (!parte.trim()) continue;
+    const u = new SpeechSynthesisUtterance(parte.trim()); u.lang = voz ? voz.lang : 'es-AR'; if (voz) u.voice = voz; if (!hombre) u.pitch = .6;
+    speechSynthesis.speak(u);
+  }
 }
 async function ask(question, onText) {
   if (typeof O.ask === 'function') return O.ask(history.slice(), question);
