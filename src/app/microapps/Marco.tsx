@@ -1,0 +1,43 @@
+import Link from 'next/link';
+import { MICROAPPS, type IdMicroApp } from '@/core/estudio';
+import Menu from './Menu';
+
+const ICONOS: Record<IdMicroApp, string> = {
+  'ventas-reales': 'M4 20h16M6 16v-4M11 16V8M16 16V5M4 4v16',
+  iva: 'M7 7h10l-3-3M17 17H7l3 3M12 10v4M10 12h4',
+  'retencion-ganancias': 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+  'costo-salarial': 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c.8-4 4-6 8-6s7.2 2 8 6',
+};
+export const IconoApp = ({ id }: { id: IdMicroApp }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={ICONOS[id]} /></svg>
+);
+
+/** En cada MicroApp el aviso ya está debajo del título; en la lista va acá. */
+export const Cierre = ({ aviso = false }: { aviso?: boolean }) => (
+  <div className="inst-ancho ma-cierre">
+    <p><b>{MICROAPPS.consulta}</b><Link className="btn" href="/contacto">Consultanos</Link></p>
+    {aviso && <small>{MICROAPPS.aviso}</small>}
+  </div>
+);
+
+/** Marco de cada MicroApp: pestañas para pasar de una a otra, título, la calculadora y las aclaraciones. */
+export default function Marco({ id, notas, children }: { id: IdMicroApp; notas: string[]; children: React.ReactNode }) {
+  const app = MICROAPPS.lista.find((a) => a.id === id)!;
+  return (
+    <div className="inst ma">
+      <Menu id={id} />
+      <div className="inst-ancho ma-app" data-drp-evitar>
+        <h1>{app.pregunta}</h1>
+        <p className="ma-aviso">{MICROAPPS.aviso}</p>
+        <p>{app.texto}</p>
+        {children}
+        <div className="ma-notas"><ul>{notas.map((n) => <li key={n}>{n}</li>)}</ul></div>
+      </div>
+      <Cierre />
+    </div>
+  );
+}
+export const tituloApp = (id: IdMicroApp) => {
+  const a = MICROAPPS.lista.find((x) => x.id === id)!;
+  return { title: `${a.nombre} · GFPA Consultores`, description: a.texto };
+};

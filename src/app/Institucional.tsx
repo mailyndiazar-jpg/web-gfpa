@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { InfoMercado, PanelAccesos, PanelCotizaciones, datosInicio } from './InfoClientes';
-import { CLIENTES_TIPO, CONTACTO, DIAGNOSTICO, ESTUDIO, IMAGENES, NOSOTROS, PILARES, PORTADA, SECTORES, SERVICIOS, VIDEOS } from '@/core/estudio';
+import { CLIENTES_TIPO, CONTACTO, DIAGNOSTICO, ESTUDIO, IMAGENES, MICROAPPS, NOSOTROS, PILARES, PORTADA, SECTORES, SERVICIOS, VIDEOS } from '@/core/estudio';
 
 /*
  * Páginas públicas del estudio (lo que se ve sin haber iniciado sesión), una por pantalla
@@ -56,14 +56,19 @@ export async function Inicio() {
 
       <section className="diag-acceso" data-drp-evitar>
         <div className="inst-ancho">
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M9 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3M9 3h6v3H9zM8.5 13.5l2.5 2.5 4.5-5" />
-          </svg>
-          <div>
-            <h2>{DIAGNOSTICO.nombre}</h2>
-            <p>{DIAGNOSTICO.portada.texto}</p>
-          </div>
-          <Link className="btn" href={DIAGNOSTICO.ruta}>{DIAGNOSTICO.portada.boton}</Link>
+          {[
+            { ...DIAGNOSTICO.portada, nombre: DIAGNOSTICO.nombre, ruta: DIAGNOSTICO.ruta, icono: 'M9 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3M9 3h6v3H9zM8.5 13.5l2.5 2.5 4.5-5' },
+            { ...MICROAPPS.portada, nombre: MICROAPPS.nombre, ruta: MICROAPPS.ruta, icono: 'M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8 6.5h8v3H8zM8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01M8.5 17h.01M12 17h.01M15.5 17h.01' },
+          ].map((x) => (
+            <div key={x.ruta} className="diag-mitad">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={x.icono} /></svg>
+              <div>
+                <h2>{x.nombre}</h2>
+                <p>{x.texto}</p>
+              </div>
+              <Link className="btn" href={x.ruta}>{x.boton}</Link>
+            </div>
+          ))}
         </div>
       </section>
 

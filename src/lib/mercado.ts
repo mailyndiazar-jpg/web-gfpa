@@ -3,7 +3,7 @@ import { MERCADOS, URL_ACCIONES, URL_DOLARES, URL_MERVAL, URL_RIESGO_PAIS, datoV
 const ENCABEZADOS = { 'User-Agent': 'Mozilla/5.0 (compatible; PortalGFPA/1.0)', Accept: 'application/json' };
 
 /** Pide un JSON con caché (segundos). Si la fuente falla devuelve null y esa parte de la página no se muestra. */
-async function json(url: string, segundos: number, post = false): Promise<unknown> {
+export async function json(url: string, segundos: number, post = false): Promise<unknown> {
   try {
     const r = await fetch(url, {
       method: post ? 'POST' : 'GET',

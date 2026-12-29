@@ -243,6 +243,25 @@ export const DIAGNOSTICO = {
 export type PreguntaDiagnostico = { id: string; mensaje: string; texto: string; opciones: string[]; varias?: boolean };
 export type PasoDiagnostico = { titulo: string; preguntas: PreguntaDiagnostico[] };
 
+/** MicroApps: calculadoras para empresas. Los valores de cada norma están en src/core/microapps/parametros.ts. */
+export const MICROAPPS = {
+  ruta: '/microapps',
+  nombre: 'MicroApps',
+  portada: { texto: 'Calculá ventas reales, retenciones, costo de un sueldo y qué hacer con tu IVA.', boton: 'Abrir MicroApps' },
+  titulo: 'Cálculos rápidos para tu empresa',
+  bajada: 'Elegí una, cargá tus números y mirá el resultado al instante. Son gratis, sin registro, y tus datos no salen de tu navegador.',
+  /** Va debajo del título de cada MicroApp (pedido de Mai). */
+  aviso: 'Los cálculos son orientativos y bajo ningún punto de vista reemplazan el asesoramiento profesional.',
+  consulta: '¿Querés revisarlo con un contador?',
+  lista: [
+    { id: 'ventas-reales', nombre: 'Ventas reales', pregunta: '¿Estás vendiendo más o es la inflación?', texto: 'Cargá tus ventas de los últimos 12 meses y comparalas en pesos de hoy.' },
+    { id: 'iva', nombre: 'IVA: invertir o financiar', pregunta: '¿Conviene pagar el IVA o invertir esa plata?', texto: 'Compará plazo fijo, FIMA y SPY500 contra la tasa que cobra ARCA.' },
+    { id: 'retencion-ganancias', nombre: 'Retención RG 830', pregunta: '¿Cuánto tengo que retener de Ganancias?', texto: 'Calculá la retención al pagar una factura de bienes, servicios o alquileres.' },
+    { id: 'costo-salarial', nombre: 'Costo salarial', pregunta: '¿Cuánto cuesta un empleado por mes?', texto: 'Poné el sueldo en mano y conocé el costo total para tu empresa.' },
+  ],
+} as const;
+export type IdMicroApp = (typeof MICROAPPS)['lista'][number]['id'];
+
 /**
  * Política de privacidad (Ley 25.326). Describe lo que la web hace de verdad con los datos: si se suma un formulario,
  * una base de datos, estadísticas o un proveedor nuevo, hay que actualizar este texto y la fecha.
@@ -250,7 +269,7 @@ export type PasoDiagnostico = { titulo: string; preguntas: PreguntaDiagnostico[]
  */
 export const PRIVACIDAD: { titulo: string; actualizacion: string; intro: string; secciones: SeccionPrivacidad[] } = {
   titulo: 'Política de privacidad',
-  actualizacion: '22 de diciembre de 2026',
+  actualizacion: '29 de diciembre de 2026',
   intro: 'En GFPA Consultores usamos tus datos personales para responder tu consulta y contactarte. No los vendemos. Esta política explica qué datos recibimos a través de la web, para qué los usamos y cómo podés ejercer tus derechos según la Ley 25.326 de Protección de los Datos Personales.',
   secciones: [
     { titulo: 'Quién es responsable de tus datos', parrafos: [
@@ -260,6 +279,7 @@ export const PRIVACIDAD: { titulo: string; actualizacion: string; intro: string;
       'Diagnóstico Fiscal.::Te pedimos nombre y apellido, empresa o actividad, teléfono y correo electrónico, además de tus respuestas sobre tu actividad y tu situación fiscal. Podés agregar un comentario. Usamos esos datos para analizar tu consulta, orientarte y contactarte en relación con el diagnóstico.',
       'Tus respuestas quedan en la pestaña de tu navegador mientras completás el cuestionario. La web no las guarda en sus servidores. Las recibimos únicamente cuando vos enviás el mensaje desde tu WhatsApp.',
       'Contacto.::Los botones de consulta abren WhatsApp con un mensaje ya escrito. Si lo enviás, o si nos escribís por correo, recibimos tu número o dirección y lo que nos cuentes.',
+      'MicroApps.::Los importes que cargás en las calculadoras se procesan en tu navegador. No los recibimos ni los guardamos, y se borran al salir de la página.',
       'Asistente Dr. P.::Cuando le hacés una consulta, el texto se envía a Google (Gemini) para preparar la respuesta y a Tavily para buscar información pública. Google puede usar esas consultas para mejorar sus productos, y su personal puede leerlas. La web no guarda la conversación. No escribas ahí datos personales, claves ni datos de tus clientes: para tu caso particular, contactanos directamente.',
       'Datos técnicos.::Al visitar la web, nuestro proveedor de alojamiento recibe tu dirección IP y datos de tu navegador, necesarios para mostrar el sitio y mantenerlo seguro.',
     ] },
