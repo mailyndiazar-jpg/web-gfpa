@@ -31,7 +31,7 @@ export async function noticiasDelDia(): Promise<{ noticias: Noticia[]; caidas: F
 }
 
 /**
- * Titulares de economía de La Nación, Clarín, Infobae, Ámbito e iProfesional para la página pública (caché 20 minutos).
+ * Titulares de economía de La Nación, Clarín, Infobae, Ámbito, iProfesional, El Cronista y Página 12 para la página pública (caché 20 minutos).
  * Se leen hasta 30 por medio, se descartan los que no interesan (ver titularRelevante) y se muestran los primeros.
  */
 export async function titularesEconomia(maximo = 5): Promise<{ medio: string; noticias: Noticia[] }[]> {

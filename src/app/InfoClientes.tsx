@@ -4,6 +4,7 @@ import { indicadoresDelDia, titularesEconomia } from '@/lib/inicio';
 import { mercadoDelDia } from '@/lib/mercado';
 import { PROVEEDORES } from '@/core/estudio';
 import IconoSitio from './IconoSitio';
+import NoticiasRotativas from './NoticiasRotativas';
 
 /*
  * Información de interés para clientes en la página de Inicio pública.
@@ -26,7 +27,13 @@ const CORTO: Record<number, string> = { 27: 'Inflación mensual', 28: 'Inflació
 export async function datosInicio() {
   const [m, bcra, titulares] = await Promise.all([mercadoDelDia(), indicadoresDelDia(), titularesEconomia()]);
   const indices: Indicador[] = INDICES_PUBLICOS.flatMap((id) => bcra?.filter((i) => i.id === id) ?? []);
-  return { m, indices, medios: titulares.filter((t) => t.noticias.length) };
+  // Orden al azar en cada actualización, para que no salgan siempre primero los mismos medios.
+  const medios = titulares
+    .filter((t) => t.noticias.length)
+    .map((t) => ({ azar: Math.random(), medio: t.medio, notas: t.noticias.map((n) => ({ titulo: n.titulo, link: n.link, hora: hora(n.fecha) })) }))
+    .sort((a, b) => a.azar - b.azar)
+    .map(({ medio, notas }) => ({ medio, notas }));
+  return { m, indices, medios };
 }
 type Datos = Awaited<ReturnType<typeof datosInicio>>;
 
@@ -103,8 +110,8 @@ export function PanelAccesos() {
 
 /**
  * Debajo de la presentación, en formato compacto: índices en una fila al lado del título,
- * acciones en una cinta que se desplaza sola (se frena con el mouse) y titulares en columnas
- * de alto fijo (se ven 3 por medio; el resto, desplazando dentro de la columna).
+ * acciones en una cinta que se desplaza sola (se frena con el mouse) y titulares en dos líneas
+ * de 3, uno por medio, que van rotando (ver NoticiasRotativas).
  */
 export function InfoMercado({ d }: { d: Datos }) {
   const { m, medios, indices } = d;
@@ -163,27 +170,11 @@ export function InfoMercado({ d }: { d: Datos }) {
           </div>
         )}
 
-        {medios.length > 0 && (
-          <div className="info-medios" aria-label="Titulares de economía">
-            {medios.map((t) => (
-              <div key={t.medio} className="info-medio">
-                <h4>{t.medio}</h4>
-                <ul>
-                  {t.noticias.map((n) => (
-                    <li key={n.link}>
-                      <a href={n.link} target="_blank" rel="noopener noreferrer" title={n.titulo}>{n.titulo}</a>
-                      {n.fecha && <small>{hora(n.fecha)}</small>}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        )}
+        {medios.length > 0 && <NoticiasRotativas medios={medios} />}
 
         <p className="info-fuentes">
           Fuentes: BCRA, DolarApi, ArgentinaDatos, BYMA (índice MSCI Merval y acciones vía Data912), Yahoo Finance y las secciones de economía de La Nación, Clarín,
-          Infobae, Ámbito e iProfesional. Dólar cada 10 minutos; acciones, índices y criptomonedas con hasta 20 minutos de demora. Información de referencia,
+          Infobae, Ámbito, iProfesional, El Cronista y Página 12. Dólar cada 10 minutos; acciones, índices y criptomonedas con hasta 20 minutos de demora. Información de referencia,
           no constituye recomendación de inversión.
         </p>
       </div>

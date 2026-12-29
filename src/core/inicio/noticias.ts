@@ -20,6 +20,8 @@ export const FUENTES_ECONOMIA: FuenteNoticias[] = [
   { medio: 'Infobae', categoria: 'Económicas', url: 'https://www.infobae.com/arc/outboundfeeds/rss/category/economia/' },
   { medio: 'Ámbito', categoria: 'Económicas', url: 'https://www.ambito.com/rss/pages/economia.xml' },
   { medio: 'iProfesional', categoria: 'Fiscales', url: 'https://www.iprofesional.com/rss/impuestos' },
+  { medio: 'El Cronista', categoria: 'Económicas', url: 'https://www.cronista.com/arc/outboundfeeds/rss/category/economia-politica/?outputType=xml' },
+  { medio: 'Página 12', categoria: 'Económicas', url: 'https://www.pagina12.com.ar/arc/outboundfeeds/rss/secciones/economia/notas/?outputType=xml' },
 ];
 
 /** Sin tildes y en minúsculas, para comparar palabras. */
@@ -33,6 +35,7 @@ const DESCARTAR = [
   /\b(hoy|precio|cotizacion|divisa)\b.*\ben (uruguay|venezuela|paraguay|peru|chile|mexico|colombia|bolivia|ecuador|espana|brasil|estados unidos)\b/,
   /\b(euro|real|libra|yen|yuan) hoy\b/,
   /precio y cotizacion de la divisa/,
+  /\bdolar hoy\b.*\bcotiza/, // la cotización ya está en la página, y la nota de ayer queda vieja
   /\ben vivo\b|minuto a minuto/,
   /horoscopo|quiniela|loteria|receta/,
 ];
