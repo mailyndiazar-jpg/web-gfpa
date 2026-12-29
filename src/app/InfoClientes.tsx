@@ -109,8 +109,8 @@ export function PanelAccesos() {
 }
 
 /**
- * Debajo de la presentación, en formato compacto: índices en una fila al lado del título,
- * acciones en una cinta que se desplaza sola (se frena con el mouse) y titulares en dos líneas
+ * Debajo de la presentación, en formato compacto: un solo tablero con el título, los índices y,
+ * al pie, las acciones en una cinta que se desplaza sola (se frena con el mouse); y titulares en dos líneas
  * de 3, uno por medio, que van rotando (ver NoticiasRotativas).
  */
 export function InfoMercado({ d }: { d: Datos }) {
@@ -127,48 +127,49 @@ export function InfoMercado({ d }: { d: Datos }) {
   return (
     <section className="inst-seccion info">
       <div className="inst-ancho">
-        <div className="info-cabecera">
-          <div>
-            <p className="inst-eyebrow oscuro">Información para nuestros clientes</p>
-            <h2>El día en el mercado</h2>
+        <div className="info-tablero">
+          <div className="info-cabecera">
+            <div>
+              <p className="inst-eyebrow oscuro">Información para nuestros clientes</p>
+              <h2>El día en el mercado</h2>
+            </div>
+            {hayIndices && (
+              <div className="info-grilla" aria-label="Índices financieros">
+                {m.riesgoPais && (
+                  <div className="info-tile" title={`Riesgo país · ${dia(m.riesgoPais.fecha)}`}>
+                    <span className="info-nombre">Riesgo país</span>
+                    <b className="info-valor">{puntos(m.riesgoPais.valor)} <span className="info-unidad">pb</span></b>
+                  </div>
+                )}
+                {indices.map((i) => (
+                  <div key={i.id} className="info-tile" title={`${i.nombre} · ${dia(i.fecha)}`}>
+                    <span className="info-nombre">{CORTO[i.id] ?? i.nombre}</span>
+                    <b className="info-valor">{formatoIndicador(i)}</b>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-          {hayIndices && (
-            <div className="info-grilla" aria-label="Índices financieros">
-              {m.riesgoPais && (
-                <div className="info-tile" title={`Riesgo país · ${dia(m.riesgoPais.fecha)}`}>
-                  <span className="info-nombre">Riesgo país</span>
-                  <b className="info-valor">{puntos(m.riesgoPais.valor)} <span className="info-unidad">pb</span></b>
+          {hayMercado && (
+            <div className="info-cinta" aria-label="Mercado de acciones">
+              {m.merval && (
+                <div className="info-merval" title={`MSCI Merval (BYMA)${m.merval.fecha ? ` · ${hora(m.merval.fecha)}` : ''}`}>
+                  <span>Merval</span>
+                  <b>{puntos(m.merval.valor)}</b>
+                  <span className={`info-var ${signo(m.merval.variacion)}`}>{variacion(m.merval.variacion)}</span>
                 </div>
               )}
-              {indices.map((i) => (
-                <div key={i.id} className="info-tile" title={`${i.nombre} · ${dia(i.fecha)}`}>
-                  <span className="info-nombre">{CORTO[i.id] ?? i.nombre}</span>
-                  <b className="info-valor">{formatoIndicador(i)}</b>
+              {m.acciones.length > 0 && (
+                <div className="info-cinta-ventana">
+                  <div className="info-cinta-mover">
+                    <ul className="info-acciones">{acciones}</ul>
+                    <ul className="info-acciones" aria-hidden="true">{acciones}</ul>
+                  </div>
                 </div>
-              ))}
+              )}
             </div>
           )}
         </div>
-
-        {hayMercado && (
-          <div className="info-cinta" aria-label="Mercado de acciones">
-            {m.merval && (
-              <div className="info-merval" title={`MSCI Merval (BYMA)${m.merval.fecha ? ` · ${hora(m.merval.fecha)}` : ''}`}>
-                <span>Merval</span>
-                <b>{puntos(m.merval.valor)}</b>
-                <span className={`info-var ${signo(m.merval.variacion)}`}>{variacion(m.merval.variacion)}</span>
-              </div>
-            )}
-            {m.acciones.length > 0 && (
-              <div className="info-cinta-ventana">
-                <div className="info-cinta-mover">
-                  <ul className="info-acciones">{acciones}</ul>
-                  <ul className="info-acciones" aria-hidden="true">{acciones}</ul>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
 
         {medios.length > 0 && <NoticiasRotativas medios={medios} />}
 
