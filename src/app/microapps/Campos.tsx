@@ -1,27 +1,31 @@
 'use client';
-import { useEffect, useState, type ClipboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent } from 'react';
 import { formatoCampo, leerPegado, valorCampo } from '@/core/microapps/numeros';
 
 /** Caja de importe: pone los puntos de miles sola y entiende números pegados de Excel o de una factura. */
 export function CajaImporte({ texto, cambiar, etiqueta, signo = '$', sufijo, alPegar }: {
   texto: string; cambiar: (t: string) => void; etiqueta?: string; signo?: string; sufijo?: string; alPegar?: (e: ClipboardEvent<HTMLInputElement>) => boolean;
 }) {
+  const caja = useRef<HTMLInputElement>(null);
+  const cursor = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (cursor.current !== null && document.activeElement === caja.current) caja.current?.setSelectionRange(cursor.current, cursor.current);
+    cursor.current = null;
+  });
   return (
     <div className="ma-caja">
       {!sufijo && <i aria-hidden="true">{signo}</i>}
       <input
-        type="text" inputMode="decimal" autoComplete="off" placeholder="0" aria-label={etiqueta} value={texto}
+        ref={caja} type="text" inputMode="decimal" autoComplete="off" placeholder="0" aria-label={etiqueta} value={texto}
         onChange={(e) => {
           const el = e.target;
           // Al agregar o sacar puntos, el cursor queda junto a la misma cifra.
           const detras = el.value.slice(el.selectionStart ?? el.value.length).replace(/[^\d,]/g, '').length;
           const nuevo = formatoCampo(el.value);
           cambiar(nuevo);
-          requestAnimationFrame(() => {
-            let i = nuevo.length;
-            for (let q = detras; q > 0 && i > 0; i--) if (nuevo[i - 1] !== '.') q--;
-            if (document.activeElement === el) el.setSelectionRange(i, i);
-          });
+          let i = nuevo.length;
+          for (let q = detras; q > 0 && i > 0; i--) if (nuevo[i - 1] !== '.') q--;
+          cursor.current = i;
         }}
         onPaste={(e) => {
           if (alPegar?.(e)) { e.preventDefault(); return; }
