@@ -50,4 +50,4 @@ export const IPC_RESPALDO: Record<string, number> = {
 };
 
 /** Tasas de fines de diciembre de 2026, por si una fuente no responde. */
-export const TASAS_RESPALDO = { plazoFijo: 0.2, fima: 0.181, spy: 0.21 };
+export const TASAS_RESPALDO = { plazoFijo: 0.2, fima: 0.1801, spy: 0.187 };

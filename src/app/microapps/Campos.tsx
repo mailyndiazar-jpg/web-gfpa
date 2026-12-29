@@ -25,6 +25,8 @@ export function CajaImporte({ texto, cambiar, etiqueta, signo = '$', sufijo, alP
           cambiar(nuevo);
           let i = nuevo.length;
           for (let q = detras; q > 0 && i > 0; i--) if (nuevo[i - 1] !== '.') q--;
+          // Antes del punto, no después: así la tecla de borrar saca una cifra.
+          if (nuevo[i - 1] === '.') i--;
           cursor.current = i;
         }}
         onPaste={(e) => {
