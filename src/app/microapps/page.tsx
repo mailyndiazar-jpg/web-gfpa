@@ -22,7 +22,7 @@ export default function Pagina() {
           </Link>
         ))}
       </div>
-      <Cierre />
+      <Cierre aviso />
     </div>
   );
 }

@@ -250,7 +250,8 @@ export const MICROAPPS = {
   portada: { texto: 'Calculá ventas reales, retenciones, costo de un sueldo y qué hacer con tu IVA.', boton: 'Abrir MicroApps' },
   titulo: 'Cálculos rápidos para tu empresa',
   bajada: 'Elegí una, cargá tus números y mirá el resultado al instante. Son gratis, sin registro, y tus datos no salen de tu navegador.',
-  aviso: 'Los resultados son estimativos y no reemplazan el asesoramiento profesional.',
+  /** Va debajo del título de cada MicroApp (pedido de Mai). */
+  aviso: 'Los cálculos son orientativos y bajo ningún punto de vista reemplazan el asesoramiento profesional.',
   consulta: '¿Querés revisarlo con un contador?',
   lista: [
     { id: 'ventas-reales', nombre: 'Ventas reales', pregunta: '¿Estás vendiendo más o es la inflación?', texto: 'Cargá tus ventas de los últimos 12 meses y comparalas en pesos de hoy.' },

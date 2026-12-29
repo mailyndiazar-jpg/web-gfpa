@@ -12,10 +12,11 @@ export const IconoApp = ({ id }: { id: IdMicroApp }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={ICONOS[id]} /></svg>
 );
 
-export const Cierre = () => (
+/** En cada MicroApp el aviso ya está debajo del título; en la lista va acá. */
+export const Cierre = ({ aviso = false }: { aviso?: boolean }) => (
   <div className="inst-ancho ma-cierre">
     <p><b>{MICROAPPS.consulta}</b><Link className="btn" href="/contacto">Consultanos</Link></p>
-    <small>{MICROAPPS.aviso}</small>
+    {aviso && <small>{MICROAPPS.aviso}</small>}
   </div>
 );
 
@@ -27,6 +28,7 @@ export default function Marco({ id, notas, children }: { id: IdMicroApp; notas: 
       <Menu id={id} />
       <div className="inst-ancho ma-app" data-drp-evitar>
         <h1>{app.pregunta}</h1>
+        <p className="ma-aviso">{MICROAPPS.aviso}</p>
         <p>{app.texto}</p>
         {children}
         <div className="ma-notas"><ul>{notas.map((n) => <li key={n}>{n}</li>)}</ul></div>
