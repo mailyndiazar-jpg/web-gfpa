@@ -59,7 +59,7 @@ export function Porcentaje({ titulo, ayuda, valor, cambiar }: { titulo: string; 
   );
 }
 
-export function Opciones<T extends string>({ titulo, nombre, valor, opciones, cambiar }: { titulo: string; nombre: string; valor: T; opciones: { v: T; texto: string }[]; cambiar: (v: T) => void }) {
+export function Opciones<T extends string>({ titulo, nombre, valor, opciones, cambiar, ayuda }: { titulo: string; ayuda?: string; nombre: string; valor: T; opciones: { v: T; texto: string }[]; cambiar: (v: T) => void }) {
   return (
     <fieldset className="ma-campo">
       <legend>{titulo}</legend>
@@ -68,6 +68,7 @@ export function Opciones<T extends string>({ titulo, nombre, valor, opciones, ca
           <label key={o.v}><input type="radio" name={nombre} checked={o.v === valor} onChange={() => cambiar(o.v)} /><span>{o.texto}</span></label>
         ))}
       </div>
+      {ayuda && <small>{ayuda}</small>}
     </fieldset>
   );
 }

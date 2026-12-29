@@ -49,8 +49,9 @@ export const costoAnualArca = (t: Tasas) => (1 + t.arca) ** 12 - 1;
 /** Cuota fija mensual (sistema francés), como en los planes de ARCA. */
 export const cuotaPlan = (monto: number, i: number, n: number) => (i === 0 ? monto / n : (monto * i) / (1 - (1 + i) ** -n));
 
-export function invertirOFinanciar(monto: number, dias: number, cuotas: number, t: Tasas) {
-  const interesMora = monto * t.arca * (dias / 30);
+/** Con IVA diferido (micro y pequeñas empresas con Certificado MiPyME) esos días no tienen interés: el pago vence dos meses después. */
+export function invertirOFinanciar(monto: number, dias: number, cuotas: number, t: Tasas, diferido: boolean) {
+  const interesMora = diferido ? 0 : monto * t.arca * (dias / 30);
   const cuota = cuotaPlan(monto, t.arca, cuotas);
   return {
     interesMora,

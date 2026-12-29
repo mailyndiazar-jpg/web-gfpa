@@ -11,6 +11,7 @@ export default async function Pagina() {
   const { tasas, respaldo } = await tasasDelDia();
   return (
     <Marco id="iva" notas={[
+      'IVA diferido: Ley 27.264 y RG 3945/2016. La declaración jurada se presenta todos los meses; el pago pasa al vencimiento del segundo mes siguiente, unos 60 días después. Se puede perder si vence el certificado o hay incumplimientos.',
       'Plazo fijo: tasa de Banco Nación a 60 días. FIMA: Fima Premium Clase A, el fondo de rescate inmediato, según su rendimiento de los últimos 30 días.',
       'SPY500: rendimiento de los últimos 12 meses medido en pesos (precio del SPY con dividendos y dólar MEP). Es renta variable: puede perder valor, y lo que rindió no asegura lo que va a rendir.',
       `ARCA: ${ARCA.vigencia} La cantidad de cuotas y el pago a cuenta dependen del tamaño de la empresa y de su perfil de cumplimiento. La cuenta supone que financiás el total, sin pago a cuenta.`,
