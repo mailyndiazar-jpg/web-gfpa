@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 /*
- * Titulares de economía: se ven de a 3, cada uno de un medio distinto, y cambian solos al azar.
+ * Titulares de economía: dos líneas de 3 (en el celular, solo 3), cada uno de un medio distinto, y cambian solos al azar.
  *  - Se frena con el mouse encima, al navegar con el teclado, con la pestaña oculta o con el botón de pausa.
  *  - Aparecen primero los medios menos vistos, y cada medio recorre todas sus notas antes de repetir.
  *  - Si la persona pidió menos movimiento en su equipo, arranca en pausa (puede avanzar con el botón).
@@ -12,8 +12,9 @@ export interface Titular { titulo: string; link: string; hora: string }
 export interface MedioTitulares { medio: string; notas: Titular[] }
 type Visible = Titular & { medio: string };
 
-const A_LA_VEZ = 3;
-const CADA_MS = 8000;
+const CADA_MS = 10000;
+/** Dos líneas completas de 3; si algún día responden menos de 6 medios, una sola línea. */
+const cuantas = (medios: number) => (medios >= 6 ? 6 : Math.min(medios, 3));
 
 const mezclar = <T,>(lista: T[]): T[] => {
   const r = [...lista];
@@ -24,20 +25,21 @@ const mezclar = <T,>(lista: T[]): T[] => {
   return r;
 };
 
-/** El orden de los medios ya llega mezclado del servidor: la primera terna son los tres primeros. */
+/** El orden de los medios ya llega mezclado del servidor: al principio se ven los primeros. */
 export default function NoticiasRotativas({ medios }: { medios: MedioTitulares[] }) {
-  const [visibles, setVisibles] = useState<Visible[]>(() => medios.slice(0, A_LA_VEZ).map((m) => ({ ...m.notas[0], medio: m.medio })));
+  const aLaVez = cuantas(medios.length);
+  const [visibles, setVisibles] = useState<Visible[]>(() => medios.slice(0, aLaVez).map((m) => ({ ...m.notas[0], medio: m.medio })));
   const [vuelta, setVuelta] = useState(0);
   const [pausado, setPausado] = useState(false);
   const [encima, setEncima] = useState(false);
   const [foco, setFoco] = useState(false);
   /** Cuántas veces se mostró cada medio (también indica qué nota sigue). */
-  const vistas = useRef(medios.map((_, i) => (i < A_LA_VEZ ? 1 : 0)));
+  const vistas = useRef(medios.map((_, i) => (i < aLaVez ? 1 : 0)));
 
-  const hayMas = medios.length > A_LA_VEZ || medios.some((m) => m.notas.length > 1);
+  const hayMas = medios.length > aLaVez || medios.some((m) => m.notas.length > 1);
 
   const avanzar = () => {
-    const elegidos = mezclar(medios.map((_, i) => i)).sort((a, b) => vistas.current[a] - vistas.current[b]).slice(0, A_LA_VEZ);
+    const elegidos = mezclar(medios.map((_, i) => i)).sort((a, b) => vistas.current[a] - vistas.current[b]).slice(0, aLaVez);
     setVisibles(mezclar(elegidos).map((i) => {
       const { medio, notas } = medios[i];
       return { ...notas[vistas.current[i]++ % notas.length], medio };
@@ -80,7 +82,7 @@ export default function NoticiasRotativas({ medios }: { medios: MedioTitulares[]
       >
         {visibles.map((n, i) => (
           <a key={i} href={n.link} target="_blank" rel="noopener noreferrer" className="info-noticia" title={n.titulo}>
-            <span key={vuelta} className={vuelta ? 'info-noticia-texto entra' : 'info-noticia-texto'} style={{ animationDelay: `${i * 120}ms` }}>
+            <span key={vuelta} className={vuelta ? 'info-noticia-texto entra' : 'info-noticia-texto'} style={{ animationDelay: `${i * 90}ms` }}>
               <b>{n.medio}</b>
               <span className="info-noticia-titulo">{n.titulo}</span>
               {n.hora && <small>{n.hora}</small>}

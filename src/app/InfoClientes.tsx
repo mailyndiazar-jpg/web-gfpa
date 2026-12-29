@@ -27,7 +27,7 @@ const CORTO: Record<number, string> = { 27: 'Inflación mensual', 28: 'Inflació
 export async function datosInicio() {
   const [m, bcra, titulares] = await Promise.all([mercadoDelDia(), indicadoresDelDia(), titularesEconomia()]);
   const indices: Indicador[] = INDICES_PUBLICOS.flatMap((id) => bcra?.filter((i) => i.id === id) ?? []);
-  // Orden al azar en cada actualización, para que la primera terna no sea siempre de los mismos medios.
+  // Orden al azar en cada actualización, para que no salgan siempre primero los mismos medios.
   const medios = titulares
     .filter((t) => t.noticias.length)
     .map((t) => ({ azar: Math.random(), medio: t.medio, notas: t.noticias.map((n) => ({ titulo: n.titulo, link: n.link, hora: hora(n.fecha) })) }))
@@ -110,8 +110,8 @@ export function PanelAccesos() {
 
 /**
  * Debajo de la presentación, en formato compacto: índices en una fila al lado del título,
- * acciones en una cinta que se desplaza sola (se frena con el mouse) y titulares de a 3,
- * uno por medio, que van rotando (ver NoticiasRotativas).
+ * acciones en una cinta que se desplaza sola (se frena con el mouse) y titulares en dos líneas
+ * de 3, uno por medio, que van rotando (ver NoticiasRotativas).
  */
 export function InfoMercado({ d }: { d: Datos }) {
   const { m, medios, indices } = d;
@@ -174,7 +174,7 @@ export function InfoMercado({ d }: { d: Datos }) {
 
         <p className="info-fuentes">
           Fuentes: BCRA, DolarApi, ArgentinaDatos, BYMA (índice MSCI Merval y acciones vía Data912), Yahoo Finance y las secciones de economía de La Nación, Clarín,
-          Infobae, Ámbito e iProfesional. Dólar cada 10 minutos; acciones, índices y criptomonedas con hasta 20 minutos de demora. Información de referencia,
+          Infobae, Ámbito, iProfesional, El Cronista y Página 12. Dólar cada 10 minutos; acciones, índices y criptomonedas con hasta 20 minutos de demora. Información de referencia,
           no constituye recomendación de inversión.
         </p>
       </div>
