@@ -59,7 +59,7 @@ export default function Iva({ iniciales }: { iniciales: Tasas }) {
                 ))}</tbody>
               </table>
             </div>
-            {diferido === 'si' && pesos.gana > 0 && <p className="ma-conclusion"><b>Conviene invertirlo hasta el vencimiento diferido.</b> En {NOMBRE[pesos.inv]} ganás {plata(pesos.gana)} y después pagás el IVA sin recargo.</p>}
+            {diferido === 'si' && pesos.gana > 0 && <p className="ma-conclusion"><b>Conviene invertirlo hasta el vencimiento diferido.</b> En {pesos.inv === 'fima' ? 'FIMA' : 'plazo fijo'} ganás {plata(pesos.gana)} y después pagás el IVA sin recargo.</p>}
             <h2>{diferido === 'si' ? `Si después lo financiás en ${n} cuotas con ARCA` : `Si lo financiás en ${n} cuotas con ARCA`}</h2>
             <p className="ma-bajo">{diferido === 'si' && 'Cuenta desde el vencimiento diferido. '}Pagás {n} cuotas de <b>{plata(r.cuota)}</b>. En total, {plata(r.interesPlan)} de intereses.</p>
             <div className="ma-scroll">
