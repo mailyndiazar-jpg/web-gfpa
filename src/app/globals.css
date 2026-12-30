@@ -494,14 +494,14 @@ header .contador { display: inline-block; margin-left: 6px; background: #f5c26b;
 
 /* MicroApps */
 .ma { --ma-gris: #5b6475; background: #fff; }
-.ma .inst-titulo { padding: 34px 0 32px; }
-.ma .inst-titulo p:not(.inst-eyebrow) { margin: 10px 0 0; max-width: 700px; font-size: 16px; color: rgba(255,255,255,.86); }
-.ma-tarjetas { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 36px 24px 20px; }
-.ma-tarjeta { display: flex; gap: 18px; padding: 24px; border: 1px solid #d3dde8; border-radius: 12px; background: #f8f9fb; color: var(--texto); text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+.ma .inst-titulo { padding: 16px 0; } .ma .inst-titulo .inst-eyebrow { margin: 0; line-height: 1.4; } .ma .inst-titulo h1 { line-height: 1.2; }
+.ma .inst-titulo p:not(.inst-eyebrow) { margin: 4px 0 0; font-size: 16px; line-height: 1.45; color: rgba(255,255,255,.86); }
+.ma-tarjetas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; padding-top: 20px; padding-bottom: 12px; }
+.ma-tarjeta { display: flex; gap: 11px; padding: 13px 14px; border: 1px solid #d3dde8; border-radius: 12px; background: #f8f9fb; color: var(--texto); text-decoration: none; transition: border-color .15s, box-shadow .15s; }
 .ma-tarjeta:hover { border-color: var(--marca); box-shadow: 0 8px 22px rgba(23,49,76,.1); }
-.ma-tarjeta > svg { flex: none; width: 52px; height: 52px; padding: 12px; border-radius: 12px; background: var(--marca); color: #fff; }
-.inst .ma-tarjeta h2 { margin: 0 0 4px; font-size: 21px; }
-.ma-tarjeta b { display: block; margin-bottom: 4px; } .ma-tarjeta p { margin: 0; color: var(--ma-gris); line-height: 1.5; }
+.ma-tarjeta > svg { flex: none; width: 31px; height: 31px; padding: 6px; border-radius: 7px; background: var(--marca); color: #fff; }
+.inst .ma-tarjeta h2 { margin: 0 0 2px; font-size: 21px; line-height: 1.25; }
+.ma-tarjeta b { display: block; margin-bottom: 2px; line-height: 1.35; } .inst .ma-tarjeta p { margin: 0; color: var(--ma-gris); line-height: 1.35; }
 .ma-menu { background: #e4ebf3; border-bottom: 1px solid #d3dde8; }
 .ma-menu .inst-ancho { position: relative; display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; }
 .ma-menu a { flex: none; padding: 11px 16px; border-radius: 8px 8px 0 0; color: var(--marca); font-weight: 600; text-decoration: none; }
@@ -590,12 +590,14 @@ header .contador { display: inline-block; margin-left: 6px; background: #f5c26b;
 .ma-notas ul { margin: 0; padding-left: 18px; } .ma-notas li { margin-bottom: 5px; font-size: 13.5px; line-height: 1.5; color: var(--ma-gris); }
 .ma-cierre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding-top: 14px; padding-bottom: 44px; }
 .inst .ma-cierre p { margin: 0; } .ma-cierre b { color: var(--marca); font-size: 17px; margin-right: 14px; } .ma-cierre small { font-size: 13.5px; color: var(--ma-gris); }
-@media (max-width: 900px) { .ma-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .ma-dos, .ma-ventas, .ma-par, .ma-tarjetas { grid-template-columns: minmax(0, 1fr); gap: 20px; } .ma-tarjetas { gap: 12px; } }
+@media (max-width: 900px) { .ma-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .ma-dos, .ma-ventas, .ma-par { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+@media (max-width: 1000px) { .ma-tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .ma-tarjetas { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 14px; } }
 @media (max-width: 560px) {
   .ma-app h1 { font-size: 24px; } .ma-form { padding: 16px; } .ma-total { padding: 16px 18px; } .ma-total b { font-size: 29px; }
   .ma th, .ma td, .ma tbody th { padding: 8px 9px; font-size: 13.5px; } .ma thead th { font-size: 12px; }
   .ma-ventas .ma-caja input { min-width: 112px; padding: 8px 8px; font-size: 16px; } .ma-ventas .ma-caja i { display: none; } .ma-coef, .ma-largo { display: none; } .ma-corto { display: inline; }
   .ma-curvas text { font-size: 18px; } .ma-equilibrio { padding: 14px 12px; }
   .ma-diag { padding: 18px 14px; } .ma-cifras > :nth-child(-n+2) { grid-column: 1 / -1; } .ma-cifras > div, .ma-caja-diag { padding: 12px; } .ma-informe button, .ma-invita .btn { width: 100%; text-align: center; } .ma-invita { padding: 20px 18px; }
-  .ma-tarjeta { padding: 18px 16px; gap: 14px; } .ma-tarjeta > svg { width: 44px; height: 44px; padding: 10px; }
+  .ma-tarjeta { padding: 11px 12px; }
 }
