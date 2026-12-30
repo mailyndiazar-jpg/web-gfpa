@@ -1,9 +1,33 @@
+import { porciento } from './numeros';
 import { ARCA, RG830, SUELDOS } from './parametros';
 
 /** Cuentas de las MicroApps (sin pantalla). Las tasas van en tanto por uno: 0,20 = 20 %. */
 
 /* ---------- 1. Ventas reales ---------- */
 export type Ipc = { mes: string; indice: number }[];
+export const mesSiguiente = (mes: string) => new Date(Date.UTC(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 1)).toISOString().slice(0, 7);
+/** Último mes terminado, con la hora de Argentina (UTC−3): el 1 de enero ya es diciembre. */
+export function ultimoMesCerrado(ahora: Date): string {
+  const d = new Date(ahora.getTime() - 3 * 3_600_000);
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1)).toISOString().slice(0, 7);
+}
+/** Meses sin inflación publicada que se aceptan estimar. Si faltan más, la fuente está caída: no se inventa. */
+const MAX_ESTIMADOS = 2;
+/**
+ * Los 12 últimos meses terminados. El INDEC publica la inflación de un mes a mediados del siguiente: hasta entonces,
+ * ese mes se estima repitiendo la última inflación mensual publicada.
+ */
+export function ventana12(publicado: Ipc, cerrado: string): { ipc: Ipc; estimados: string[]; mensual: number } {
+  const ipc = publicado.filter((m) => m.mes <= cerrado);
+  const n = ipc.length;
+  const mensual = ipc[n - 1].indice / ipc[n - 2].indice - 1;
+  const estimados: string[] = [];
+  for (let mes = mesSiguiente(ipc[n - 1].mes); mes <= cerrado && estimados.length < MAX_ESTIMADOS; mes = mesSiguiente(mes)) {
+    ipc.push({ mes, indice: ipc[ipc.length - 1].indice * (1 + mensual) });
+    estimados.push(mes);
+  }
+  return { ipc: ipc.slice(-12), estimados, mensual };
+}
 /** Lleva cada venta a pesos del último mes de la lista: venta × (IPC del último mes ÷ IPC del mes). */
 export function ventasReales(ipc: Ipc, ventas: (number | null)[]) {
   const ultimo = ipc[ipc.length - 1].indice;
@@ -25,6 +49,63 @@ export function ventasReales(ipc: Ipc, ventas: (number | null)[]) {
     /** Primer mes cargado contra el último. null si falta un mes o el primero es 0. */
     variacion: cargadas.length > 1 && a.venta > 0 ? { desde: a.mes, hasta: b.mes, nominal: b.venta / a.venta - 1, real: b.real / a.real - 1 } : null,
   };
+}
+
+export type Ventas = ReturnType<typeof ventasReales>;
+
+/** Diferencias menores a esto se leen como "sin cambios". */
+const IGUAL = 0.01;
+export type Tendencia = 'alza' | 'baja' | 'estable' | 'irregular';
+
+/** Tendencia de las ventas reales: recta que mejor ajusta los meses cargados. "mensual" es su pendiente sobre el promedio. */
+export function tendenciaReal(r: Ventas): { tipo: Tendencia; mensual: number } | null {
+  const puntos = r.filas.flatMap((f, x) => (f.real === null ? [] : [{ x, y: f.real }]));
+  const n = puntos.length;
+  if (n < 6 || r.totalReal <= 0) return null;
+  const mx = puntos.reduce((s, p) => s + p.x, 0) / n, my = r.promedioReal;
+  const sxx = puntos.reduce((s, p) => s + (p.x - mx) ** 2, 0);
+  const pendiente = puntos.reduce((s, p) => s + (p.x - mx) * (p.y - my), 0) / sxx;
+  const total = puntos.reduce((s, p) => s + (p.y - my) ** 2, 0);
+  const resto = Math.max(0, total - pendiente ** 2 * sxx);
+  const mensual = pendiente / my;
+  // Con mucha dispersión alrededor de la recta no se puede hablar de una tendencia.
+  const tipo = Math.abs(mensual) < 0.005 ? (Math.sqrt(resto / n) / my > 0.15 ? 'irregular' : 'estable') : 1 - resto / total < 0.3 ? 'irregular' : mensual > 0 ? 'alza' : 'baja';
+  return { tipo, mensual };
+}
+
+/** Los primeros 6 meses contra los últimos 6. null si falta cargar algún mes. */
+export function semestres(r: Ventas) {
+  if (r.cargadas < 12) return null;
+  const tramo = (a: number) => {
+    const f = r.filas.slice(a, a + 6);
+    return { desde: f[0].mes, hasta: f[5].mes, nominal: f.reduce((s, x) => s + x.venta!, 0), real: f.reduce((s, x) => s + x.real!, 0) };
+  };
+  const primero = tramo(0), segundo = tramo(6);
+  if (primero.real <= 0) return null;
+  return { primero, segundo, nominal: segundo.nominal / primero.nominal - 1, real: segundo.real / primero.real - 1 };
+}
+
+const signo = (v: number) => (v > IGUAL ? 1 : v < -IGUAL ? -1 : 0);
+/** Lectura en palabras del panel. La primera frase es la conclusión. */
+export function interpretarVentas(r: Ventas): string[] {
+  const v = r.variacion;
+  if (!v) return [];
+  const p = (x: number) => porciento(Math.abs(x));
+  const real = signo(v.real), nominal = signo(v.nominal);
+  const frases = [
+    real < 0 && nominal > 0 ? `Aunque la facturación nominal aumentó ${p(v.nominal)}, las ventas perdieron poder adquisitivo frente a la inflación: en términos reales bajaron ${p(v.real)}.`
+    : real < 0 ? `La facturación ${nominal < 0 ? `bajó ${p(v.nominal)}` : 'casi no cambió'} en pesos y, al descontar la inflación, la caída real es de ${p(v.real)}.`
+    : real > 0 && nominal > 0 ? `Las ventas le ganaron a la inflación: la facturación nominal aumentó ${p(v.nominal)} y, en términos reales, crecieron ${p(v.real)}.`
+    : real > 0 ? `En términos reales, las ventas crecieron ${p(v.real)}.`
+    : 'Las ventas acompañaron a la inflación: en términos reales casi no cambiaron.',
+  ];
+  const s = semestres(r);
+  if (s) {
+    const d = signo(s.real);
+    frases.push(d === 0 ? 'Los dos semestres tuvieron ventas reales muy parecidas.' : `En el segundo semestre se vendió ${p(s.real)} ${d > 0 ? 'más' : 'menos'} que en el primero, en moneda constante.`);
+    if (d * real < 0) frases.push('Las dos comparaciones dan distinto: la primera mira solo dos meses, y el semestre completo suele ser más representativo.');
+  }
+  return frases;
 }
 
 /* ---------- 2. IVA: invertir o financiar ---------- */

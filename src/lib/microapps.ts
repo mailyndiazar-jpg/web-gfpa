@@ -1,5 +1,5 @@
 import { IPC_RESPALDO, TASAS_RESPALDO } from '@/core/microapps/parametros';
-import type { Ipc } from '@/core/microapps/calculos';
+import { mesSiguiente, type Ipc } from '@/core/microapps/calculos';
 import { URL_DOLARES } from '@/core/inicio/mercado';
 import { json } from './mercado';
 
@@ -18,10 +18,9 @@ const HORA = 3600;
 const DIA_MS = 86_400_000;
 
 const positivo = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
-const siguiente = (mes: string) => new Date(Date.UTC(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 1)).toISOString().slice(0, 7);
 
-/** Los 12 últimos meses con inflación publicada. */
-export async function ipcUltimos12(): Promise<{ ipc: Ipc; respaldo: boolean }> {
+/** Los meses con inflación publicada (dos años). Cuáles 12 se muestran lo decide ventana12, según la fecha. */
+export async function ipcPublicado(): Promise<{ ipc: Ipc; respaldo: boolean }> {
   const [indec, variaciones] = await Promise.all([json(URL_IPC, HORA), json(`${ARG}/finanzas/indices/inflacion`, HORA)]);
   const mapa = new Map(Object.entries(IPC_RESPALDO));
   const filas = (indec as { data?: [string, number][] } | null)?.data;
@@ -31,11 +30,11 @@ export async function ipcUltimos12(): Promise<{ ipc: Ipc; respaldo: boolean }> {
     for (const x of variaciones as { fecha?: string; valor?: number }[]) {
       const mes = String(x.fecha).slice(0, 7);
       if (oficiales.has(mes) || typeof x.valor !== 'number') continue;
-      const previo = [...mapa.keys()].find((m) => siguiente(m) === mes);
+      const previo = [...mapa.keys()].find((m) => mesSiguiente(m) === mes);
       if (previo) mapa.set(mes, mapa.get(previo)! * (1 + x.valor / 100));
     }
   }
-  const ipc = [...mapa].map(([mes, indice]) => ({ mes, indice })).sort((a, b) => (a.mes < b.mes ? -1 : 1)).slice(-12);
+  const ipc = [...mapa].map(([mes, indice]) => ({ mes, indice })).sort((a, b) => (a.mes < b.mes ? -1 : 1)).slice(-24);
   return { ipc, respaldo: !Array.isArray(variaciones) && !Array.isArray(filas) };
 }
 

@@ -47,3 +47,8 @@ const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', '
 /** '2026-11' → 'Noviembre 2026' */
 export const nombreMes = (mes: string) => `${MESES[Number(mes.slice(5, 7)) - 1]} ${mes.slice(0, 4)}`;
 export const mesCorto = (mes: string) => `${MESES[Number(mes.slice(5, 7)) - 1].slice(0, 3)} ${mes.slice(2, 4)}`;
+/** Importe corto para los ejes de un gráfico: 12500000 → $ 12,5 M */
+export const plataCorta = (v: number) => {
+  const [d, u] = v >= 1e6 ? [1e6, ' M'] : v >= 1e4 ? [1e3, ' mil'] : [1, ''];
+  return `$\u00a0${(v / d).toLocaleString('es-AR', { maximumFractionDigits: 2 })}${u.replace(' ', '\u00a0')}`;
+};

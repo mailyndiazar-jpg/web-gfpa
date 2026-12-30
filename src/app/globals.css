@@ -551,19 +551,40 @@ header .contador { display: inline-block; margin-left: 6px; background: #f5c26b;
 .ma-ventas .ma-caja input { min-height: 38px; font-size: 16px; text-align: right; min-width: 130px; }
 .ma-corto { display: none; }
 .ma-acciones { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 0; }
-.ma-barras { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 12px; align-items: center; margin: 12px 0 0; font-size: 13px; }
-.ma-barras span { color: var(--ma-gris); white-space: nowrap; }
-.ma-barras div { position: relative; height: 16px; border-radius: 4px; background: #edf1f5; overflow: hidden; }
-.ma-barras i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: #9db6d0; } .ma-barras i + i { background: var(--marca); }
-.ma-leyenda { display: flex; gap: 18px; font-size: 13px; color: var(--ma-gris); } .ma-leyenda span::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 3px; background: #9db6d0; vertical-align: -1px; } .ma-leyenda span:last-child::before { background: var(--marca); }
+/* Ventas reales: gráfico y panel de diagnóstico */
+.ma { --ma-real: #2563b0; --ma-nominal: #c77a16; }
+.ma-leyenda { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0 6px; font-size: 13.5px; color: var(--ma-gris); }
+.ma-leyenda span::before { content: ''; display: inline-block; width: 18px; height: 3px; margin-right: 7px; border-radius: 2px; background: var(--ma-real); vertical-align: 4px; } .ma-leyenda .nominal::before { background: var(--ma-nominal); }
+.ma-grafico { position: relative; } .ma-grafico svg { display: block; width: 100%; height: auto; touch-action: pan-y; outline: 0; border-radius: 6px; } .ma-grafico svg:focus-visible { outline: 3px solid #c5d8ec; }
+.ma-grafico text { font-size: 12px; fill: var(--ma-gris); font-variant-numeric: tabular-nums; }
+.ma-globo { position: absolute; top: 0; z-index: 1; padding: 8px 12px; border: 1px solid #d3dde8; border-radius: 8px; background: #fff; box-shadow: 0 6px 18px rgba(23,49,76,.14); font-size: 13px; line-height: 1.5; white-space: nowrap; pointer-events: none; }
+.ma-globo b { font-size: 14.5px; } .ma-globo div::before { content: ''; display: inline-block; width: 12px; height: 3px; margin-right: 6px; background: var(--ma-real); vertical-align: 4px; } .ma-globo div.nominal::before { background: var(--ma-nominal); }
+.ma-diag { margin-top: 32px; padding: 26px; border: 1px solid #d3dde8; border-top: 5px solid var(--marca); border-radius: 12px; background: #f8f9fb; }
+.ma-diag h2 { margin: 0 0 2px; font-size: 24px; } .ma-diag h3 { margin: 0 0 10px; font-size: 17px; color: var(--marca); }
+.ma-cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
+.ma-cifras > div, .ma-caja-diag { padding: 16px 18px; border: 1px solid #d3dde8; border-radius: 10px; background: #fff; min-width: 0; }
+.ma-cifras span { display: block; font-weight: 600; } .ma-cifras b { display: block; margin: 4px 0; font-size: clamp(19px, 1.75vw, 23px); line-height: 1.2; color: var(--marca); overflow-wrap: anywhere; } .ma-cifras small { display: block; color: var(--ma-gris); font-size: 13px; line-height: 1.4; }
+.ma .ma-cifras b.sube { color: #17663a; } .ma .ma-cifras b.baja { color: #b42318; }
+.ma-lectura { padding: 16px 20px; border-radius: 10px; background: #e4ebf3; } .inst .ma-lectura p { margin: 0 0 6px; font-size: 16px; line-height: 1.5; } .inst .ma-lectura p:last-child { margin: 0; } .inst .ma-lectura h3 + p { font-size: 18px; font-weight: 600; }
+.ma-par { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; margin: 14px 0; }
+.ma-caja-diag table { background: none; } .ma-caja-diag .ma-scroll { border: 0; border-radius: 0; } .ma-caja-diag thead th { background: none; }
+.ma-tendencia { display: flex; align-items: center; gap: 12px; } .ma-tendencia svg { flex: none; width: 44px; height: 44px; padding: 9px; border-radius: 50%; background: #e4ebf3; color: var(--marca); } .ma-tendencia b { font-size: 21px; color: var(--marca); }
+.ma-tendencia.alza svg { background: #dff1e6; color: #17663a; } .ma-tendencia.baja svg { background: #fbe4e1; color: #b42318; }
+.inst .ma-caja-diag p { margin: 10px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--ma-gris); }
+.ma-informe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; } .ma-informe small { font-size: 13.5px; color: var(--ma-gris); }
+.ma-informe button { min-height: 46px; padding: 10px 20px; font-weight: 600; }
+.ma-invita { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; margin-top: 24px; padding: 22px 26px; border-radius: 12px; background: var(--marca); color: #fff; }
+.ma-invita > div { flex: 1 1 340px; } .ma-invita b { font-size: 19px; } .inst .ma-invita p { margin: 4px 0 0; color: rgba(255,255,255,.88); line-height: 1.5; } .ma-invita .btn { background: #fff; color: var(--marca); font-weight: 600; padding: 12px 20px; }
+.inst .ma-estimado { margin: 0 0 12px; }
 .ma-notas { margin-top: 28px; padding-top: 14px; border-top: 1px solid #e2e7ee; }
 .ma-notas ul { margin: 0; padding-left: 18px; } .ma-notas li { margin-bottom: 5px; font-size: 13.5px; line-height: 1.5; color: var(--ma-gris); }
 .ma-cierre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding-top: 14px; padding-bottom: 44px; }
 .inst .ma-cierre p { margin: 0; } .ma-cierre b { color: var(--marca); font-size: 17px; margin-right: 14px; } .ma-cierre small { font-size: 13.5px; color: var(--ma-gris); }
-@media (max-width: 900px) { .ma-dos, .ma-ventas, .ma-tarjetas { grid-template-columns: minmax(0, 1fr); gap: 20px; } .ma-tarjetas { gap: 12px; } }
+@media (max-width: 900px) { .ma-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .ma-dos, .ma-ventas, .ma-par, .ma-tarjetas { grid-template-columns: minmax(0, 1fr); gap: 20px; } .ma-tarjetas { gap: 12px; } }
 @media (max-width: 560px) {
   .ma-app h1 { font-size: 24px; } .ma-form { padding: 16px; } .ma-total { padding: 16px 18px; } .ma-total b { font-size: 29px; }
   .ma th, .ma td, .ma tbody th { padding: 8px 9px; font-size: 13.5px; } .ma thead th { font-size: 12px; }
   .ma-ventas .ma-caja input { min-width: 112px; padding: 8px 8px; font-size: 16px; } .ma-ventas .ma-caja i { display: none; } .ma-coef, .ma-largo { display: none; } .ma-corto { display: inline; }
+  .ma-diag { padding: 18px 14px; } .ma-cifras > :nth-child(-n+2) { grid-column: 1 / -1; } .ma-cifras > div, .ma-caja-diag { padding: 12px; } .ma-informe button, .ma-invita .btn { width: 100%; text-align: center; } .ma-invita { padding: 20px 18px; }
   .ma-tarjeta { padding: 18px 16px; gap: 14px; } .ma-tarjeta > svg { width: 44px; height: 44px; padding: 10px; }
 }
