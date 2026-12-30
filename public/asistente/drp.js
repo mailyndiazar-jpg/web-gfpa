@@ -176,7 +176,7 @@ const DOC_SVG = `
   <path d="M60 250 L64 172 Q68 150 92 140 L105 205 L105 250 Z" fill="#2c3446"/>
   <path d="M160 250 L156 172 Q152 150 128 140 L115 205 L115 250 Z" fill="#2c3446"/>
   <circle cx="110" cy="218" r="2.2" fill="#1b2130"/><circle cx="110" cy="234" r="2.2" fill="#1b2130"/>
-  <g transform="translate(124 168)"><path d="M2 6 Q14 -2 26 3" stroke="${RED}" stroke-width="2.6" fill="none" stroke-linecap="round"/><text x="14" y="14" font-family="Arial,Helvetica,sans-serif" font-size="8.5" font-weight="900" font-style="italic" fill="#fff" text-anchor="middle">GFPA</text></g>
+  <g transform="translate(124 168)"><image href="/logo-gfpa.svg" x="-1" y="0" width="30" height="13.5"/></g>
   <rect x="98" y="114" width="24" height="24" rx="6" fill="#dfae89"/>
   <path d="M95 128 L110 146 L100 152 Z M125 128 L110 146 L120 152 Z" fill="#fff" stroke="#e1e1dc"/>
   <g class="tie"><path d="M104 143 L116 143 L113 153 L107 153 Z" fill="#a8172a"/><path d="M107 153 L113 153 L119 204 L110 214 L101 204 Z" fill="${RED}"/></g>
@@ -206,7 +206,7 @@ const DOC_SVG = `
   <g class="hand"><rect x="58" y="188" width="26" height="12" rx="4" fill="#f6f6f3"/><rect x="78" y="184" width="20" height="18" rx="8" fill="#f2c7a2"/><path d="M84 192 L104 172" stroke="#14171f" stroke-width="3.4" stroke-linecap="round"/><path d="M102 174 L106 170" stroke="#c9a227" stroke-width="2" stroke-linecap="round"/></g>
   <g class="steam" stroke="#cbd2dc" stroke-width="2" fill="none" stroke-linecap="round"><path d="M176 172 q-4 -6 0 -12 q4 -6 0 -12"/><path d="M186 172 q-4 -6 0 -12 q4 -6 0 -12"/></g>
   <g class="spark" stroke="#c9a227" stroke-width="2.2" stroke-linecap="round"><path d="M168 108 l-5 -6 M182 104 v-8 M196 108 l5 -6"/></g>
-  <g class="mug"><path d="M194 184 q10 0 10 9 q0 9 -10 9" stroke="#fff" stroke-width="4" fill="none"/><rect x="166" y="178" width="30" height="30" rx="4" fill="#fff"/><path d="M170 188 Q181 182 192 186" stroke="${RED}" stroke-width="2" fill="none"/><text x="181" y="198" font-family="Arial,Helvetica,sans-serif" font-size="7.5" font-weight="900" font-style="italic" fill="${NAVY}" text-anchor="middle">GFPA</text></g>
+  <g class="mug"><path d="M194 184 q10 0 10 9 q0 9 -10 9" stroke="#fff" stroke-width="4" fill="none"/><rect x="166" y="178" width="30" height="30" rx="4" fill="#fff"/><mask id="drpLogoTaza"><image href="/logo-gfpa.svg" x="167" y="186" width="28" height="12.6"/></mask><rect x="166" y="178" width="30" height="30" fill="${NAVY}" mask="url(#drpLogoTaza)"/></g>
 </svg>`;
 
 const DOG_SVG = `

@@ -17,7 +17,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <html lang="es-AR">
       <body>
         <header>
-          <Link href="/" className="marca"><img src="/logo-gfpa.png" alt="GFPA Consultores" /></Link>
+          <Link href="/" className="marca"><img src="/logo-gfpa.svg" alt="GFPA Consultores, Estudio Jurídico Contable" width={644} height={290} /></Link>
           <MenuPublico />
         </header>
         <main>{children}</main>

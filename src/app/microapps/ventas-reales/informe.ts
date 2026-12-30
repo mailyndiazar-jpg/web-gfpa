@@ -11,10 +11,17 @@ const M = 16, ANCHO = 210 - 2 * M;
 /** Las letras del PDF no tienen el signo menos tipográfico ni el espacio duro. */
 const t = (s: string) => s.replace(/−/g, '-').replace(/\u00a0/g, ' ');
 
-async function logo(): Promise<HTMLImageElement | null> {
+/** El logo es un SVG y jsPDF solo acepta imágenes: se dibuja en un lienzo, con resolución de sobra para imprimir. */
+async function logo(): Promise<HTMLCanvasElement | null> {
   const img = new Image();
-  img.src = '/logo-gfpa.png';
-  try { await img.decode(); return img; } catch { return null; }
+  img.src = '/logo-gfpa.svg';
+  try {
+    await img.decode();
+    const lienzo = document.createElement('canvas');
+    lienzo.width = 1288; lienzo.height = Math.round((1288 * img.naturalHeight) / img.naturalWidth);
+    lienzo.getContext('2d')!.drawImage(img, 0, 0, lienzo.width, lienzo.height);
+    return lienzo;
+  } catch { return null; }
 }
 
 export async function crearInforme(r: Ventas, estimados: string[], hoy = new Date()): Promise<jsPDF> {
@@ -39,7 +46,7 @@ export async function crearInforme(r: Ventas, estimados: string[], hoy = new Dat
 
   const encabezado = () => {
     d.setFillColor(MARCA); d.rect(0, 0, 210, 27, 'F');
-    if (img) d.addImage(img, 'PNG', M, 7, 49, 13); else { letra(16, '#ffffff', true); escribir(ESTUDIO.nombre, M, 16); }
+    if (img) d.addImage(img, 'PNG', M, 3.5, (20 * img.width) / img.height, 20); else { letra(16, '#ffffff', true); escribir(ESTUDIO.nombre, M, 16); }
     letra(9.5, '#ffffff'); escribir(ESTUDIO.email, 210 - M, 12, 'right'); escribir(ESTUDIO.telefono, 210 - M, 17.5, 'right');
   };
 

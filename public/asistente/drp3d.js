@@ -153,9 +153,18 @@ function decal(tex, w, h) { return new THREE.Mesh(new THREE.PlaneGeometry(w, h),
 function sprite(tex, s) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false })); m.scale.set(s, s, 1); m.renderOrder = 10; return m; }
 const shadowTex = canvasTex(128, 128, g => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(10,16,30,.42)'); r.addColorStop(1, 'rgba(10,16,30,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
 function blob(sx, sz) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })); m.rotation.x = -PI / 2; m.scale.set(sx, sz, 1); m.renderOrder = -1; return m; }
+/* Logo del estudio (public/logo-gfpa.svg, blanco) teñido del color pedido. Se dibuja cuando termina de cargar. */
+const logoImg = new Image(); logoImg.src = new URL('../logo-gfpa.svg', import.meta.url).href;
 function logo(g, w, h, ink) {
-  g.strokeStyle = RED; g.lineWidth = h * .09; g.lineCap = 'round'; g.beginPath(); g.moveTo(w * .14, h * .4); g.quadraticCurveTo(w * .5, h * .02, w * .88, h * .26); g.stroke();
-  g.fillStyle = ink; g.font = `italic 900 ${h * .42}px Arial,Helvetica,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('GFPA', w * .5, h * .68);
+  if (!logoImg.naturalWidth) return;
+  const k = Math.min(w / logoImg.naturalWidth, h / logoImg.naturalHeight) * .96, lw = logoImg.naturalWidth * k, lh = logoImg.naturalHeight * k;
+  g.drawImage(logoImg, (w - lw) / 2, (h - lh) / 2, lw, lh);
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = ink; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
+}
+function logoTex(ink) {
+  const t = canvasTex(512, 256, (g, w, h) => logo(g, w, h, ink));
+  logoImg.addEventListener('load', () => t.redraw());
+  return t;
 }
 
 /* ---------- escena: sillón, mesita con laptop y café, pelota ---------- */
@@ -188,14 +197,14 @@ const laptop = new THREE.Group(); at(laptop, .02, TOP + .02, .02); laptop.rotati
 laptop.add(solid(rbox(.3, .014, .2, .006), C.metal, { metalness: .4, roughness: .4 }));
 const lid = new THREE.Group(); at(lid, 0, .007, -.1); lid.rotation.x = -1.85; laptop.add(lid);
 lid.add(at(solid(rbox(.3, .012, .2, .006), C.metal, { metalness: .4, roughness: .4 }), 0, 0, .1));
-const lidLogo = decal(canvasTex(256, 128, (g, w, h) => logo(g, w, h, '#ffffff')), .14, .07); at(lidLogo, 0, .008, .1); lidLogo.rotation.x = -PI / 2; lid.add(lidLogo);
+const lidLogo = decal(logoTex('#ffffff'), .14, .07); at(lidLogo, 0, .008, .1); lidLogo.rotation.x = -PI / 2; lid.add(lidLogo);
 const screenTex = canvasTex(256, 160, (g, w, h, k = 0) => { g.fillStyle = '#eef2f8'; g.fillRect(0, 0, w, h); g.fillStyle = NAVY; g.fillRect(0, 0, w, 22); g.fillStyle = RED; g.fillRect(0, 20, w, 3); g.fillStyle = '#9aa6b8'; for (let i = 0; i < 6; i++) { g.fillRect(16, 38 + i * 18, (i * 37 + k * 50) % 150 + 50, 8); } g.fillStyle = RED; g.fillRect(16 + ((k * 90) % 190), 38 + 5 * 18 - 2, 3, 12); });
 const screen = new THREE.Mesh(new THREE.PlaneGeometry(.27, .17), new THREE.MeshBasicMaterial({ map: screenTex })); at(screen, 0, -.007, .1); screen.rotation.x = PI / 2; lid.add(screen);
 const mug = new THREE.Group(); Pin.add(mug);
 const MUG_HOME = new THREE.Vector3(SPOT.table - .14, TOP + .078, .1);
 mug.add(solid(new THREE.CylinderGeometry(.055, .05, .12, 20), C.white));
 const handleM = solid(new THREE.TorusGeometry(.032, .01, 8, 16, PI), C.white); handleM.rotation.z = -PI / 2; at(handleM, .055, 0, 0); mug.add(handleM);
-const mugLogo = decal(canvasTex(256, 128, (g, w, h) => logo(g, w, h, NAVY)), .09, .045); at(mugLogo, -.012, 0, .056); mugLogo.rotation.y = -.2; mug.add(mugLogo);
+const mugLogo = decal(logoTex(NAVY), .068, .034); at(mugLogo, -.008, 0, .0575); mugLogo.rotation.y = -.14; mug.add(mugLogo);
 const steamTex = canvasTex(64, 128, g => { g.strokeStyle = 'rgba(200,208,220,.9)'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(32, 120); g.bezierCurveTo(10, 90, 54, 60, 32, 30); g.bezierCurveTo(20, 15, 34, 8, 32, 4); g.stroke(); });
 const steam = [0, 1].map(() => { const sp = sprite(steamTex, .1); sp.scale.set(.05, .1, 1); mug.add(sp); return sp; });
 mug.position.copy(MUG_HOME);
