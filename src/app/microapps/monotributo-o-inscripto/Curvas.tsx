@@ -5,7 +5,7 @@ import { categoriaMonotributo, costoInscripto, TOPE_MONOTRIBUTO, type Actividad,
 import { COLOR, marcas } from '@/core/microapps/grafico';
 import { plata, plataCorta } from '@/core/microapps/numeros';
 
-const W = 620, H = 300, X = 90, Y = 14, ANCHO = W - X - 14, ALTO = H - Y - 46;
+const W = 620, H = 250, X = 90, Y = 14, ANCHO = W - X - 14, ALTO = H - Y - 46;
 const PASOS = 80;
 
 /** Costo de cada régimen según la facturación, con la misma proporción de compras. El monotributo sube en escalones, uno por categoría. */

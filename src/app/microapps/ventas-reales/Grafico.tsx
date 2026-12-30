@@ -4,7 +4,7 @@ import type { Ventas } from '@/core/microapps/calculos';
 import { COLOR, trazar, type Serie } from '@/core/microapps/grafico';
 import { mesCorto, nombreMes, plata, plataCorta } from '@/core/microapps/numeros';
 
-const W = 460, H = 290, CAJA = { x: 66, y: 12, ancho: W - 74, alto: H - 46 };
+const W = 460, H = 250, CAJA = { x: 66, y: 12, ancho: W - 74, alto: H - 46 };
 const SERIES: Serie[] = ['nominal', 'real'];
 
 export default function Grafico({ r, base }: { r: Ventas; base: string }) {

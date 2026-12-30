@@ -17,8 +17,7 @@ export default async function Pagina() {
       'El INDEC publica la inflación de cada mes a mediados del siguiente. Hasta entonces ese mes se estima repitiendo la última inflación publicada, y se corrige solo cuando sale el dato.',
       'Tendencia: la recta que mejor ajusta las ventas reales de los meses cargados. Si tu negocio es de temporada, parte de los cambios puede deberse a la época del año.',
       'Para que la comparación sea válida, cargá todos los meses con el mismo criterio: siempre sin IVA o siempre con IVA.',
-      ...(respaldo ? ['En este momento no pudimos consultar el índice actualizado: usamos el último guardado.'] : []),
-    ]}>
+    ]} avisos={respaldo ? ['En este momento no pudimos consultar el índice actualizado: usamos el último guardado.'] : []}>
       <VentasReales publicado={ipc} cerradoServidor={ultimoMesCerrado(new Date())} />
       <div className="ma-invita">
         <div><b>{inv.titulo}</b><p>{inv.texto}</p></div>
