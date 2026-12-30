@@ -7,13 +7,13 @@
 /** ARCA: interés resarcitorio y tasa de financiación de los planes de pago (los dos están en 2,75 % mensual). */
 export const ARCA = {
   tasaMensual: 0.0275,
-  vigencia: 'Resolución 823/2025 del Ministerio de Economía; planes RG 5321/2023 y RG 5875/2026. Revisado el 29/12/2026.',
+  vigencia: 'Resolución 823/2025 del Ministerio de Economía; plan permanente RG 5321/2023. Revisado el 30/12/2026.',
   cuotas: [3, 6, 8, 12],
 };
 
 /** Régimen general de retención de Ganancias, RG 830, Anexo VIII (texto según RG 4525/2019 y RG 5423/2023). */
 export const RG830 = {
-  vigencia: 'RG 830, Anexo VIII (importes según RG 4525/2019). Revisado el 29/12/2026.',
+  vigencia: 'RG 830, Anexo VIII (texto según RG 5423/2023; importes de la RG 4525/2019). Revisado el 30/12/2026.',
   /** Por debajo de este importe no se practica la retención. */
   retencionMinima: 240,
   conceptos: {
@@ -49,5 +49,6 @@ export const IPC_RESPALDO: Record<string, number> = {
   '2026-09': 12514.1508, '2026-10': 12785.9321, '2026-11': 12977.7211,
 };
 
-/** Tasas de fines de diciembre de 2026, por si una fuente no responde. */
-export const TASAS_RESPALDO = { plazoFijo: 0.2, fima: 0.1801, spy: 0.187 };
+/** Tasas por si una fuente no responde, y de cuándo son. Plazo fijo: Banco Nación, canal electrónico para empresas, 60 a 89 días. */
+export const RESPALDO_FECHA = 'fines de diciembre de 2026';
+export const TASAS_RESPALDO = { plazoFijo: 0.2325, fima: 0.1801, spy: 0.187 };

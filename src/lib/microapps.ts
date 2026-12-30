@@ -6,7 +6,7 @@ import { json } from './mercado';
 /*
  * Datos que las MicroApps toman solos de internet:
  *  - IPC: índice del INDEC (datos.gob.ar). Si ahí todavía no está el último mes, se completa con la variación mensual (ArgentinaDatos).
- *  - Plazo fijo: TNA de Banco Nación a 60 días (BCRA, vía ArgentinaDatos).
+ *  - Plazo fijo: TNA para empresas (canal electrónico) a 60 días, de la página de tasas de Banco Nación.
  *  - FIMA: valor de cuotaparte de Fima Premium Clase A, el fondo de rescate inmediato (CAFCI, vía ArgentinaDatos).
  *  - SPY: rendimiento en pesos de los últimos 12 meses: precio con dividendos (Yahoo Finance) × dólar MEP.
  * Si una fuente falla se usa el valor de respaldo, y la pantalla lo avisa.
@@ -14,6 +14,7 @@ import { json } from './mercado';
 const URL_IPC = 'https://apis.datos.gob.ar/series/api/series/?ids=148.3_INIVELNAL_DICI_M_26&last=24&format=json';
 const ARG = 'https://api.argentinadatos.com/v1';
 const URL_SPY = 'https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=1y&interval=1d';
+const URL_BNA = 'https://www.bna.com.ar/Home/InformacionAlUsuarioFinanciero';
 const HORA = 3600;
 const DIA_MS = 86_400_000;
 
@@ -38,12 +39,28 @@ export async function ipcPublicado(): Promise<{ ipc: Ipc; respaldo: boolean }> {
   return { ipc, respaldo: !Array.isArray(variaciones) && !Array.isArray(filas) };
 }
 
+/**
+ * TNA a 60 días de la tabla "Depósitos a plazo fijo en pesos" de Banco Nación. Columnas: sucursal, personas y empresas, cada una con TNA y TEA.
+ * Si la tabla cambia de forma devuelve null, y se usa el respaldo en vez de una tasa equivocada.
+ */
+export function leerPlazoFijoBna(html: string): number | null {
+  const tabla = html.split(/<table/i).find((t) => /PLAZO FIJO EN PESOS/i.test(t) && /de\s+60\s+a\s+89/i.test(t))?.split(/<\/table>/i)[0];
+  if (!tabla) return null;
+  const sucursal = tabla.search(/por Sucursal/i), personas = tabla.search(/Personas Humanas/i), empresas = tabla.search(/Naci[oó]n Empresa/i);
+  if (sucursal < 0 || personas < sucursal || empresas < personas) return null;
+  const fila = tabla.split(/<tr/i).find((f) => />\s*de\s+60\s+a\s+89\s*</i.test(f)) ?? '';
+  const tasas = [...fila.matchAll(/>\s*(\d{1,3}(?:,\d+)?)\s*%/g)].map((m) => Number(m[1].replace(',', '.')) / 100);
+  const v = tasas[4];
+  return tasas.length === 6 && positivo(v) && v < 3 ? v : null;
+}
+
 async function plazoFijo(): Promise<number | null> {
-  const r = await json(`${ARG}/finanzas/tasas/plazoFijo`, HORA);
-  if (!Array.isArray(r)) return null;
-  const bna = (r as { entidad?: string; tnaClientes?: number; tasas?: { plazoMinDias?: number; plazoMaxDias?: number; tna?: number }[] }[]).find((x) => /NACI[OÓ]N ARGENTINA/i.test(x.entidad ?? ''));
-  const v = bna?.tasas?.find((t) => (t.plazoMinDias ?? 999) <= 60 && (t.plazoMaxDias ?? 0) >= 60)?.tna ?? bna?.tnaClientes;
-  return positivo(v) && v < 3 ? v : null;
+  try {
+    const r = await fetch(URL_BNA, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PortalGFPA/1.0)', Accept: 'text/html' }, signal: AbortSignal.timeout(6000), next: { revalidate: HORA } });
+    return r.ok ? leerPlazoFijoBna(await r.text()) : null;
+  } catch {
+    return null;
+  }
 }
 
 type Fondo = { fondo?: string; fecha?: string; vcp?: number };
