@@ -1,5 +1,5 @@
 import { porciento } from './numeros';
-import { ARCA, RG830, SUELDOS } from './parametros';
+import { ARCA, AUTONOMOS, CARGA, GANANCIAS_PERSONAS, MONOTRIBUTO, RG830, SUELDOS } from './parametros';
 
 /** Cuentas de las MicroApps (sin pantalla). Las tasas van en tanto por uno: 0,20 = 20 %. */
 
@@ -195,3 +195,83 @@ export function costoSalarial(p: { neto: number; pyme: boolean; art?: number; si
 }
 
 export const tasasIniciales = (t: Omit<Tasas, 'arca'>): Tasas => ({ ...t, arca: ARCA.tasaMensual });
+
+/* ---------- 5. Carga tributaria ---------- */
+/** Contribuciones patronales, obra social y ART sobre el sueldo bruto (sin la detracción ni las sumas fijas). */
+export const CARGAS_SOCIALES = SUELDOS.contribucionPyme + SUELDOS.obraSocial + SUELDOS.art;
+/** Alícuotas en tanto por uno; null = ese impuesto no se calcula. */
+export type Impuestos = { iva: number | null; ingresosBrutos: number | null; tasaMunicipal: number | null; cargasSociales: number | null; ganancias: number | null };
+
+/**
+ * Desde el precio final hasta lo que queda. Los costos vienen con IVA del 21 %, que se descuenta del IVA de la venta.
+ * Ingresos Brutos y la tasa municipal van sobre la venta sin IVA; Ganancias, sobre lo que queda después de costos, sueldos y esos impuestos.
+ */
+export function cargaTributaria(p: { venta: number; costos: number; sueldos: number; impuestos: Impuestos }) {
+  const i = p.impuestos;
+  const neto = p.venta / (1 + (i.iva ?? 0));
+  const costoNeto = i.iva === null ? p.costos : p.costos / (1 + CARGA.iva);
+  const debito = p.venta - neto, credito = p.costos - costoNeto;
+  const iva = Math.max(0, debito - credito);
+  const ingresosBrutos = neto * (i.ingresosBrutos ?? 0);
+  const tasaMunicipal = neto * (i.tasaMunicipal ?? 0);
+  const sueldos = i.cargasSociales === null ? 0 : p.sueldos;
+  const cargasSociales = sueldos * (i.cargasSociales ?? 0);
+  const utilidad = neto - costoNeto - sueldos - cargasSociales - ingresosBrutos - tasaMunicipal;
+  const ganancias = Math.max(0, utilidad) * (i.ganancias ?? 0);
+  const impuestos = iva + ingresosBrutos + tasaMunicipal + cargasSociales + ganancias;
+  return { neto, debito, credito, saldoAFavor: Math.max(0, credito - debito), iva, ingresosBrutos, tasaMunicipal, cargasSociales, ganancias, utilidad, sueldos, impuestos, limpio: p.venta - p.costos - sueldos - impuestos };
+}
+
+/* ---------- 6. Monotributo o Responsable Inscripto ---------- */
+export type Actividad = 'servicios' | 'bienes';
+export const TOPE_MONOTRIBUTO = MONOTRIBUTO.categorias[MONOTRIBUTO.categorias.length - 1].tope / 12;
+
+/** Ganancias de una persona, por año, sobre la ganancia neta antes de las deducciones personales (sin cargas de familia). */
+export function gananciasPersona(neta: number): number {
+  const G = GANANCIAS_PERSONAS;
+  const base = Math.max(0, neta - G.gananciaNoImponible - G.deduccionEspecial);
+  return G.escala.reduce((s, t, i) => s + Math.max(0, Math.min(base, G.escala[i + 1]?.desde ?? Infinity) - t.desde) * t.alicuota, 0);
+}
+/** Categoría que corresponde por facturación mensual. null si supera el tope. */
+export const categoriaMonotributo = (facturacion: number) => MONOTRIBUTO.categorias.find((c) => facturacion * 12 <= c.tope) ?? null;
+
+/** Costo mensual como Responsable Inscripto, sin cambiar el precio final: el IVA sale de lo que hoy se cobra. Importes con IVA del 21 %. */
+export function costoInscripto(facturacion: number, compras: number) {
+  const neto = facturacion / (1 + CARGA.iva), comprasNeto = compras / (1 + CARGA.iva);
+  const iva = Math.max(0, facturacion - neto - (compras - comprasNeto));
+  const autonomos = AUTONOMOS.mensual;
+  const ganancias = gananciasPersona((neto - comprasNeto - autonomos) * 12) / 12;
+  return { iva, autonomos, ganancias, total: iva + autonomos + ganancias };
+}
+
+/** Punto donde f deja de cumplirse, entre a (cumple) y b (no cumple). */
+function cruce(a: number, b: number, cumple: (x: number) => boolean) {
+  for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (cumple(m)) a = m; else b = m; }
+  return a;
+}
+
+/** Costos de los dos regímenes y puntos de equilibrio, por mes. */
+export function compararRegimenes(facturacion: number, compras: number, actividad: Actividad) {
+  const categoria = categoriaMonotributo(facturacion);
+  const monotributo = categoria?.[actividad] ?? null;
+  const inscripto = costoInscripto(facturacion, compras);
+  const proporcion = facturacion > 0 ? Math.min(1, compras / facturacion) : 0;
+  // Dentro de cada categoría la cuota es fija y el costo como inscripto crece: gana el inscripto desde el inicio del tramo hasta el cruce.
+  const tramos: { desde: number; hasta: number }[] = [];
+  let desde = 0;
+  for (const c of MONOTRIBUTO.categorias) {
+    const hasta = c.tope / 12;
+    const gana = (f: number) => costoInscripto(f, f * proporcion).total <= c[actividad];
+    if (gana(desde)) {
+      const fin = gana(hasta) ? hasta : cruce(desde, hasta, gana);
+      const previo = tramos[tramos.length - 1];
+      if (previo && previo.hasta === desde) previo.hasta = fin; else tramos.push({ desde, hasta: fin });
+    }
+    desde = hasta;
+  }
+  // Compras desde las que conviene ser inscripto, con la misma facturación. null: ni con compras iguales a la facturación.
+  const pierde = (c: number) => monotributo !== null && costoInscripto(facturacion, c).total > monotributo;
+  const comprasEquilibrio = monotributo === null || pierde(facturacion) ? null : !pierde(0) ? 0 : cruce(0, facturacion, pierde);
+  return { categoria, monotributo, inscripto, proporcion, tramos, comprasEquilibrio };
+}
+export type Comparacion = ReturnType<typeof compararRegimenes>;

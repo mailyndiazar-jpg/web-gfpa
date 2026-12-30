@@ -247,7 +247,7 @@ export type PasoDiagnostico = { titulo: string; preguntas: PreguntaDiagnostico[]
 export const MICROAPPS = {
   ruta: '/microapps',
   nombre: 'MicroApps',
-  portada: { texto: 'Calculá ventas reales, retenciones, costo de un sueldo y qué hacer con tu IVA.', boton: 'Abrir MicroApps' },
+  portada: { texto: 'Calculá tus ventas reales, impuestos, retenciones y sueldos, y cuánto te queda limpio.', boton: 'Abrir MicroApps' },
   titulo: 'Cálculos rápidos para tu empresa',
   bajada: 'Elegí una, cargá tus números y mirá el resultado al instante. Son gratis, sin registro, y tus datos no salen de tu navegador.',
   /** Va debajo del título de cada MicroApp (pedido de Mai). */
@@ -265,6 +265,8 @@ export const MICROAPPS = {
     { id: 'iva', nombre: 'IVA: invertir o financiar', pregunta: '¿Conviene pagar el IVA o invertir esa plata?', texto: 'Compará plazo fijo, FIMA y SPY500 contra la tasa que cobra ARCA.' },
     { id: 'retencion-ganancias', nombre: 'Retención RG 830', pregunta: '¿Cuánto tengo que retener de Ganancias?', texto: 'Calculá la retención al pagar una factura de bienes, servicios o alquileres.' },
     { id: 'costo-salarial', nombre: 'Costo salarial', pregunta: '¿Cuánto cuesta un empleado por mes?', texto: 'Poné el sueldo en mano y conocé el costo total para tu empresa.' },
+    { id: 'carga-tributaria', nombre: 'Carga tributaria', pregunta: '¿Cuánto te queda limpio de una venta?', texto: 'Poné el precio final, elegí los impuestos que pagás y mirá cuánto se lleva cada uno.' },
+    { id: 'monotributo-o-inscripto', nombre: 'Monotributo o Inscripto', pregunta: '¿Monotributo o Responsable Inscripto?', texto: 'Con tu facturación y tus compras, compará cuánto pagás en cada régimen y dónde se igualan.' },
   ],
 } as const;
 export type IdMicroApp = (typeof MICROAPPS)['lista'][number]['id'];

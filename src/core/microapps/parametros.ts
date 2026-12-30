@@ -42,6 +42,53 @@ export const SUELDOS = {
   seguroVida: 424.62,
 };
 
+/** Impuestos sobre la venta (Carga tributaria). Lo que depende de la jurisdicción o de la actividad es una referencia que se puede cambiar en pantalla. */
+export const CARGA = {
+  vigencia: 'IVA: Ley 23.349. Ingresos Brutos: leyes tarifarias 2026 de CABA (3 % para comercio y servicios de menor facturación) y Provincia de Buenos Aires (2,5 % a 4,5 %). Ganancias de sociedades: Ley 27.630. Revisado el 30/12/2026.',
+  iva: 0.21,
+  ivaReducido: 0.105,
+  ingresosBrutos: 0.03,
+  tasaMunicipal: 0.005,
+  /** Primer tramo de la escala de sociedades (sigue 30 % y 35 %). */
+  ganancias: 0.25,
+};
+
+/** Monotributo: cuota mensual total (impuesto integrado + jubilación + obra social) y tope de facturación anual. Cambia en febrero y agosto. */
+export const MONOTRIBUTO = {
+  vigencia: 'categorías de ARCA vigentes desde el 1/8/2026',
+  /** Por encima de este precio por unidad, quien vende bienes queda fuera del régimen. */
+  precioUnitario: 716_840.77,
+  categorias: [
+    { letra: 'A', tope: 12_009_410.45, servicios: 49_527.18, bienes: 49_527.18 },
+    { letra: 'B', tope: 17_595_182.74, servicios: 56_379.08, bienes: 56_379.08 },
+    { letra: 'C', tope: 24_670_494.31, servicios: 66_020.12, bienes: 64_530.58 },
+    { letra: 'D', tope: 30_628_651.43, servicios: 84_612.93, bienes: 82_564.81 },
+    { letra: 'E', tope: 36_028_231.33, servicios: 119_811.45, bienes: 108_267.51 },
+    { letra: 'F', tope: 45_151_659.41, servicios: 150_784.21, bienes: 129_930.65 },
+    { letra: 'G', tope: 53_995_798.87, servicios: 230_312.94, bienes: 158_815.05 },
+    { letra: 'H', tope: 81_924_660.37, servicios: 522_706.68, bienes: 317_895.01 },
+    { letra: 'I', tope: 91_699_761.9, servicios: 963_747.86, bienes: 474_992.78 },
+    { letra: 'J', tope: 105_012_519.2, servicios: 1_167_299.76, bienes: 580_793.69 },
+    { letra: 'K', tope: 126_610_838.75, servicios: 1_614_446.04, bienes: 702_103.24 },
+  ],
+};
+
+/** Autónomos, aporte mensual. Categoría II: servicios desde $ 20.000 y comercio desde $ 25.000 de ingresos anuales, o sea casi todos. Cambia todos los meses. */
+export const AUTONOMOS = { vigencia: 'autónomos categoría II, valor vigente desde el 15/12/2026', categoria: 'II', mensual: 114_117.12 };
+
+/** Ganancias de personas humanas, por año, con los valores de julio a diciembre de 2026 (art. 30 y 94). Cambia en enero y julio. */
+export const GANANCIAS_PERSONAS = {
+  vigencia: 'escala y deducciones de Ganancias de julio a diciembre de 2026',
+  gananciaNoImponible: 6_019_671.36,
+  deduccionEspecial: 21_068_849.78,
+  /** Desde qué ganancia se aplica cada alícuota. */
+  escala: [
+    { desde: 0, alicuota: 0.05 }, { desde: 2_336_953.69, alicuota: 0.09 }, { desde: 4_673_907.36, alicuota: 0.12 },
+    { desde: 7_010_861.05, alicuota: 0.15 }, { desde: 10_516_291.59, alicuota: 0.19 }, { desde: 21_032_583.18, alicuota: 0.23 },
+    { desde: 31_548_874.77, alicuota: 0.27 }, { desde: 47_323_312.16, alicuota: 0.31 }, { desde: 70_984_968.25, alicuota: 0.35 },
+  ],
+};
+
 /** IPC nivel general nacional (INDEC, base dic. 2016 = 100). Noviembre: octubre actualizado por la variación mensual publicada. */
 export const IPC_RESPALDO: Record<string, number> = {
   '2025-09': 9384.0922, '2025-10': 9603.8623, '2025-11': 9841.3581, '2025-12': 10121.3715, '2026-01': 10413.0309, '2026-02': 10714.6255,

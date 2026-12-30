@@ -576,6 +576,16 @@ header .contador { display: inline-block; margin-left: 6px; background: #f5c26b;
 .ma-invita { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; margin-top: 24px; padding: 22px 26px; border-radius: 12px; background: var(--marca); color: #fff; }
 .ma-invita > div { flex: 1 1 340px; } .ma-invita b { font-size: 19px; } .inst .ma-invita p { margin: 4px 0 0; color: rgba(255,255,255,.88); line-height: 1.5; } .ma-invita .btn { background: #fff; color: var(--marca); font-weight: 600; padding: 12px 20px; }
 .inst .ma-estimado { margin: 0 0 12px; }
+/* Carga tributaria */
+.ma-item { padding: 12px 14px; border: 1px solid #d3dde8; border-radius: 10px; background: #fff; } .ma-items { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; min-width: 0; } .ma-items legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+.ma-item > label:first-child { display: flex; align-items: center; gap: 10px; min-height: 28px; font-weight: 600; cursor: pointer; } .ma-item > label:first-child input { width: 20px; height: 20px; margin: 0; accent-color: var(--marca); }
+.ma-item > div { display: grid; gap: 12px; margin-top: 10px; } .ma-item .ma-caja input { min-height: 42px; font-size: 16px; }
+.ma-reparto { display: flex; gap: 2px; height: 28px; margin-bottom: 8px; } .ma-reparto i { border-radius: 4px; min-width: 3px; }
+.ma-claves { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 16px; font-size: 14px; } .ma-claves i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; }
+.c-costos { background: #8a96a8; } .c-impuestos { background: #c77a16; } .c-limpio { background: #2563b0; }
+/* Monotributo o inscripto */
+.ma-equilibrio { margin-top: 18px; padding: 16px 18px; border: 1px solid #d3dde8; border-radius: 12px; background: #f8f9fb; } .ma-equilibrio h2 { margin-top: 0; }
+.inst .ma-equilibrio p { margin: 6px 0 0; line-height: 1.5; font-size: 15.5px; }
 .ma-notas { margin-top: 28px; padding-top: 14px; border-top: 1px solid #e2e7ee; }
 .ma-notas ul { margin: 0; padding-left: 18px; } .ma-notas li { margin-bottom: 5px; font-size: 13.5px; line-height: 1.5; color: var(--ma-gris); }
 .ma-cierre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding-top: 14px; padding-bottom: 44px; }
@@ -585,6 +595,7 @@ header .contador { display: inline-block; margin-left: 6px; background: #f5c26b;
   .ma-app h1 { font-size: 24px; } .ma-form { padding: 16px; } .ma-total { padding: 16px 18px; } .ma-total b { font-size: 29px; }
   .ma th, .ma td, .ma tbody th { padding: 8px 9px; font-size: 13.5px; } .ma thead th { font-size: 12px; }
   .ma-ventas .ma-caja input { min-width: 112px; padding: 8px 8px; font-size: 16px; } .ma-ventas .ma-caja i { display: none; } .ma-coef, .ma-largo { display: none; } .ma-corto { display: inline; }
+  .ma-curvas text { font-size: 18px; } .ma-equilibrio { padding: 14px 12px; }
   .ma-diag { padding: 18px 14px; } .ma-cifras > :nth-child(-n+2) { grid-column: 1 / -1; } .ma-cifras > div, .ma-caja-diag { padding: 12px; } .ma-informe button, .ma-invita .btn { width: 100%; text-align: center; } .ma-invita { padding: 20px 18px; }
   .ma-tarjeta { padding: 18px 16px; gap: 14px; } .ma-tarjeta > svg { width: 44px; height: 44px; padding: 10px; }
 }
