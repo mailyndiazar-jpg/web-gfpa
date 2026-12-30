@@ -204,7 +204,7 @@ const mug = new THREE.Group(); Pin.add(mug);
 const MUG_HOME = new THREE.Vector3(SPOT.table - .14, TOP + .078, .1);
 mug.add(solid(new THREE.CylinderGeometry(.055, .05, .12, 20), C.white));
 const handleM = solid(new THREE.TorusGeometry(.032, .01, 8, 16, PI), C.white); handleM.rotation.z = -PI / 2; at(handleM, .055, 0, 0); mug.add(handleM);
-const mugLogo = decal(logoTex(NAVY), .09, .045); at(mugLogo, -.012, 0, .056); mugLogo.rotation.y = -.2; mug.add(mugLogo);
+const mugLogo = decal(logoTex(NAVY), .068, .034); at(mugLogo, -.008, 0, .0575); mugLogo.rotation.y = -.14; mug.add(mugLogo);
 const steamTex = canvasTex(64, 128, g => { g.strokeStyle = 'rgba(200,208,220,.9)'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(32, 120); g.bezierCurveTo(10, 90, 54, 60, 32, 30); g.bezierCurveTo(20, 15, 34, 8, 32, 4); g.stroke(); });
 const steam = [0, 1].map(() => { const sp = sprite(steamTex, .1); sp.scale.set(.05, .1, 1); mug.add(sp); return sp; });
 mug.position.copy(MUG_HOME);
