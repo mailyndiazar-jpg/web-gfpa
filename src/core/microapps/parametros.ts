@@ -11,9 +11,9 @@ export const ARCA = {
   cuotas: [3, 6, 8, 12],
 };
 
-/** Régimen general de retención de Ganancias, RG 830, Anexo VIII (texto según RG 4525/2019 y RG 5423/2023). */
+/** Régimen general de retención de Ganancias, RG 830, Anexo VIII (texto según RG 5740/2025). */
 export const RG830 = {
-  vigencia: 'RG 830, Anexo VIII (texto según RG 5423/2023; importes de la RG 4525/2019). Revisado el 30/12/2026.',
+  vigencia: 'RG 830, Anexo VIII (texto según RG 5740/2025). Revisado el 30/12/2026.',
   /** Por debajo de este importe no se practica la retención. */
   retencionMinima: 240,
   conceptos: {
