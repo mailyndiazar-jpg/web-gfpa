@@ -117,7 +117,7 @@ export async function Inicio() {
 
 export function Nosotros() {
   return (
-    <div className="inst">
+    <div className="inst compacto">
       <Titulo eyebrow="Nosotros" titulo={NOSOTROS.titulo} />
       <section className="inst-seccion">
         <div className="inst-ancho inst-dos inst-texto">
@@ -173,7 +173,7 @@ export function Nosotros() {
 
 export function Servicios() {
   return (
-    <div className="inst">
+    <div className="inst compacto">
       <Titulo eyebrow="Servicios" titulo={SERVICIOS.titulo} />
       <section className="inst-seccion">
         <div className="inst-ancho">
@@ -223,7 +223,7 @@ function Icono({ d }: { d: string }) {
 
 export function Contacto() {
   return (
-    <div className="inst">
+    <div className="inst compacto">
       <Titulo eyebrow="Contacto" titulo={CONTACTO.titulo} />
       <section className="inst-seccion inst-gris">
         <div className="inst-ancho">
