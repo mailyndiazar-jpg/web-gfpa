@@ -2,7 +2,7 @@
 :root { --marca: #17314c; --acento: #b4c6d7; --fondo: #f6f7f9; --texto: #1d2433; }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--texto); background: var(--fondo); font-size: 15px; }
-header { background: var(--marca); color: #fff; padding: 6px 24px; display: flex; gap: 24px; align-items: center; }
+header { background: var(--marca); color: #fff; padding: 4px 24px; display: flex; gap: 24px; align-items: center; }
 header a { color: #fff; text-decoration: none; font-weight: 600; }
 main { max-width: 1180px; margin: 0 auto; padding: 24px; }
 h1 { font-size: 22px; margin: 0 0 16px; } h2 { font-size: 17px; margin: 24px 0 10px; }
@@ -20,7 +20,7 @@ button.sec, .btn.sec { background: #fff; color: var(--marca); } button:disabled 
 .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; } .kpis .card { margin: 0; } .kpis b { display: block; font-size: 20px; margin-top: 4px; }
 header .salir { background: transparent; border: 1px solid rgba(255,255,255,.6); color: #fff; padding: 4px 12px; }
 footer { text-align: center; color: #6b7280; font-size: 12px; padding: 16px 24px 28px; }
-header .marca { display: flex; align-items: center; gap: 14px; } header .marca img { height: 64px; width: auto; display: block; }
+header .marca { display: flex; align-items: center; gap: 14px; } header .marca img { height: 88px; width: auto; display: block; }
 header .marca span { border-left: 1px solid var(--acento); padding-left: 14px; color: var(--acento); font-weight: 500; letter-spacing: .5px; }
 h1, h2 { color: var(--marca); }
 
@@ -144,7 +144,7 @@ header { flex-wrap: wrap; }
 .inst-pie b { color: #fff; font-size: 15px; } .inst-pie a { color: #fff; }
 .inst-pie small { flex-basis: 100%; color: rgba(255,255,255,.55); }
 @media (max-width: 760px) {
-  header { row-gap: 12px; }
+  header { row-gap: 8px; padding-bottom: 8px; }
   .inst-nav { margin-left: 0; width: 100%; gap: 16px; flex-wrap: wrap; }
   .inst-hero { padding: 56px 0 64px; } .inst-hero h1 { font-size: 30px; }
   .inst-dos { grid-template-columns: 1fr; gap: 24px; }
