@@ -20,8 +20,8 @@ export const Cierre = ({ aviso = false }: { aviso?: boolean }) => (
   </div>
 );
 
-/** Marco de cada MicroApp: pestañas para pasar de una a otra, título, la calculadora y las aclaraciones. */
-export default function Marco({ id, notas, children }: { id: IdMicroApp; notas: string[]; children: React.ReactNode }) {
+/** Marco de cada MicroApp: pestañas para pasar de una a otra, título, la calculadora y las aclaraciones. Con cierre={false}, la MicroApp trae su propia invitación a consultar. */
+export default function Marco({ id, notas, children, cierre = true }: { id: IdMicroApp; notas: string[]; children: React.ReactNode; cierre?: boolean }) {
   const app = MICROAPPS.lista.find((a) => a.id === id)!;
   return (
     <div className="inst ma">
@@ -33,7 +33,7 @@ export default function Marco({ id, notas, children }: { id: IdMicroApp; notas: 
         {children}
         <div className="ma-notas"><ul>{notas.map((n) => <li key={n}>{n}</li>)}</ul></div>
       </div>
-      <Cierre />
+      {cierre && <Cierre />}
     </div>
   );
 }

@@ -253,6 +253,13 @@ export const MICROAPPS = {
   /** Va debajo del título de cada MicroApp (pedido de Mai). */
   aviso: 'Los cálculos son orientativos y bajo ningún punto de vista reemplazan el asesoramiento profesional.',
   consulta: '¿Querés revisarlo con un contador?',
+  /** Invitación al final del diagnóstico de ventas reales. */
+  diagnosticoVentas: {
+    titulo: '¿Querés saber qué hay detrás de estos números?',
+    texto: 'Un contador de GFPA puede analizar tus ventas, tus márgenes y tus impuestos, y decirte por dónde empezar.',
+    boton: 'Solicitar diagnóstico profesional',
+    mensaje: 'Hola GFPA, usé la calculadora de ventas reales de la web y quiero solicitar un diagnóstico profesional.',
+  },
   lista: [
     { id: 'ventas-reales', nombre: 'Ventas reales', pregunta: '¿Estás vendiendo más o es la inflación?', texto: 'Cargá tus ventas de los últimos 12 meses y comparalas en pesos de hoy.' },
     { id: 'iva', nombre: 'IVA: invertir o financiar', pregunta: '¿Conviene pagar el IVA o invertir esa plata?', texto: 'Compará plazo fijo, FIMA y SPY500 contra la tasa que cobra ARCA.' },

@@ -12,6 +12,8 @@ Sitio institucional del estudio (Inicio, Nosotros, Servicios, Diagnóstico Fisca
 - MicroApps (`/microapps`): cuatro calculadoras para empresas. Textos en `MICROAPPS` (`src/core/estudio.ts`); topes, alícuotas y tasa de ARCA en
   `src/core/microapps/parametros.ts` (revisarlos cuando sale una norma nueva); cuentas en `src/core/microapps/calculos.ts`. La inflación y las tasas
   de mercado se consultan solas (`src/lib/microapps.ts`). Los importes se procesan en el navegador y no se guardan.
+  Ventas reales muestra los 12 últimos meses terminados y avanza sola el día 1 (`ventana12`); si el INDEC todavía no publicó la inflación del último, la estima
+  y lo avisa. El informe PDF se arma en el navegador con jsPDF (`src/app/microapps/ventas-reales/informe.ts`).
 - Política de privacidad (`/privacidad`): texto en `PRIVACIDAD` (`src/core/estudio.ts`). Actualizarla si la web suma formularios, bases de datos o proveedores.
 - Dr. P y el Sabueso de ARCA (`public/asistente`): las consultas (`src/app/api/drp`) se prenden solas cuando están
   cargadas `GEMINI_API_KEY` y `TAVILY_API_KEY` en Vercel.
