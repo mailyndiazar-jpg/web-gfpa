@@ -9,7 +9,7 @@ Sitio institucional del estudio (Inicio, Nosotros, Servicios, Diagnóstico Fisca
   Requiere `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` en Vercel (ver `.env.example`).
 - Diagnóstico Fiscal (`/diagnostico-fiscal`): textos y preguntas en `DIAGNOSTICO` (`src/core/estudio.ts`), mensaje de WhatsApp y
   validaciones en `src/core/diagnostico.ts`. No guarda nada en el servidor: las respuestas salen por el WhatsApp del visitante.
-- MicroApps (`/microapps`): cuatro calculadoras para empresas. Textos en `MICROAPPS` (`src/core/estudio.ts`); topes, alícuotas y tasa de ARCA en
+- MicroApps (`/microapps`): seis calculadoras para empresas. Textos en `MICROAPPS` (`src/core/estudio.ts`); topes, alícuotas y tasa de ARCA en
   `src/core/microapps/parametros.ts` (revisarlos cuando sale una norma nueva); cuentas en `src/core/microapps/calculos.ts`. La inflación y las tasas
   de mercado se consultan solas (`src/lib/microapps.ts`). Los importes se procesan en el navegador y no se guardan.
   Ventas reales muestra los 12 últimos meses terminados y avanza sola el día 1 (`ventana12`); si el INDEC todavía no publicó la inflación del último, la estima

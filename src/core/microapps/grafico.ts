@@ -5,7 +5,7 @@ export const COLOR = { real: '#2563b0', nominal: '#c77a16' };
 export type Serie = 'real' | 'nominal';
 
 /** Marcas redondas del eje, entre 3 y 6, que cubren todos los valores. */
-function marcas(min: number, max: number): number[] {
+export function marcas(min: number, max: number): number[] {
   const bruto = (max - min || max || 1) / 4;
   const base = 10 ** Math.floor(Math.log10(bruto));
   const paso = [1, 2, 2.5, 5, 10].map((m) => m * base).find((p) => p >= bruto)!;
