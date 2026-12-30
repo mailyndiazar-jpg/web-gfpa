@@ -57,17 +57,21 @@ export default function Regimenes() {
               </table>
             </div>
             {c > f && <p className="ma-alerta">Tus compras superan lo que facturás. Revisá los importes.</p>}
-            <div className="ma-equilibrio">
-              <h2>Punto de equilibrio</h2>
-              {r.monotributo !== null && (
-                <p><b>Por compras:</b> {compraEq === null ? 'con esta facturación, el monotributo cuesta menos aunque tengas muchas compras.' : compraEq === 0 ? 'con esta facturación, ser Responsable Inscripto cuesta menos aun sin compras.' : <>con esta facturación, los dos regímenes cuestan lo mismo si comprás <b>{plata(compraEq)}</b> por mes ({porciento(compraEq / f, 0)} de lo que facturás). Con más compras conviene ser inscripto.</>}</p>
-              )}
-              <p><b>Por facturación:</b> {equilibrio(r)}</p>
-              <Curvas r={r} facturacion={f} actividad={actividad} />
-            </div>
           </>
         )}
       </div>
+      {f > 0 && (
+        <div className="ma-equilibrio">
+          <div>
+            <h2>Punto de equilibrio</h2>
+            {r.monotributo !== null && (
+              <p><b>Por compras:</b> {compraEq === null ? 'con esta facturación, el monotributo cuesta menos aunque tengas muchas compras.' : compraEq === 0 ? 'con esta facturación, ser Responsable Inscripto cuesta menos aun sin compras.' : <>con esta facturación, los dos regímenes cuestan lo mismo si comprás <b>{plata(compraEq)}</b> por mes ({porciento(compraEq / f, 0)} de lo que facturás). Con más compras conviene ser inscripto.</>}</p>
+            )}
+            <p><b>Por facturación:</b> {equilibrio(r)}</p>
+          </div>
+          <div><Curvas r={r} facturacion={f} actividad={actividad} /></div>
+        </div>
+      )}
     </div>
   );
 }

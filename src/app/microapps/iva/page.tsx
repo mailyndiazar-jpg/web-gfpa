@@ -16,8 +16,7 @@ export default async function Pagina() {
       'SPY500: rendimiento de los últimos 12 meses medido en pesos (precio del SPY con dividendos y dólar MEP). Es renta variable: puede perder valor, y lo que rindió no asegura lo que va a rendir.',
       `ARCA: ${ARCA.vigencia} La cantidad de cuotas y el pago a cuenta dependen del tamaño de la empresa y de su perfil de cumplimiento. La cuenta supone que financiás el total, sin pago a cuenta.`,
       'Los rendimientos son antes de impuestos y comisiones. No es una recomendación de inversión.',
-      ...(respaldo.length ? [`En este momento no pudimos actualizar: ${respaldo.join(', ')}. Usamos la tasa de ${RESPALDO_FECHA}.`] : []),
-    ]}>
+    ]} avisos={respaldo.length ? [`En este momento no pudimos actualizar: ${respaldo.join(', ')}. Usamos la tasa de ${RESPALDO_FECHA}.`] : []}>
       <Iva iniciales={tasasIniciales(tasas)} />
     </Marco>
   );

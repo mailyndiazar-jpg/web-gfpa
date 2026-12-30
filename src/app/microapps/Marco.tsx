@@ -18,22 +18,22 @@ export const IconoApp = ({ id }: { id: IdMicroApp }) => (
 export const Cierre = ({ aviso = false }: { aviso?: boolean }) => (
   <div className="inst-ancho ma-cierre">
     <p><b>{MICROAPPS.consulta}</b><Link className="btn" href="/contacto">Consultanos</Link></p>
-    {aviso && <small>{MICROAPPS.aviso}</small>}
+    {aviso && <small>* {MICROAPPS.aviso}</small>}
   </div>
 );
 
-/** Marco de cada MicroApp: pestañas para pasar de una a otra, título, la calculadora y las aclaraciones. Con cierre={false}, la MicroApp trae su propia invitación a consultar. */
-export default function Marco({ id, notas, children, cierre = true }: { id: IdMicroApp; notas: string[]; children: React.ReactNode; cierre?: boolean }) {
+/** Marco de cada MicroApp: pestañas para pasar de una a otra, título, la calculadora y las aclaraciones. Las aclaraciones van plegadas; los avisos (por ejemplo, un dato que no se pudo actualizar) quedan siempre a la vista. Con cierre={false}, la MicroApp trae su propia invitación a consultar. */
+export default function Marco({ id, notas, avisos = [], children, cierre = true }: { id: IdMicroApp; notas: string[]; avisos?: string[]; children: React.ReactNode; cierre?: boolean }) {
   const app = MICROAPPS.lista.find((a) => a.id === id)!;
   return (
     <div className="inst ma">
       <Menu id={id} />
       <div className="inst-ancho ma-app" data-drp-evitar>
-        <h1>{app.pregunta}</h1>
-        <p className="ma-aviso">{MICROAPPS.aviso}</p>
-        <p>{app.texto}</p>
+        <h1>{app.pregunta}<span aria-hidden="true">*</span></h1>
+        <div className="ma-cabeza"><p className="ma-aviso">* {MICROAPPS.aviso}</p><p>{app.texto}</p></div>
         {children}
-        <div className="ma-notas"><ul>{notas.map((n) => <li key={n}>{n}</li>)}</ul></div>
+        {avisos.map((a) => <p key={a} className="ma-respaldo">{a}</p>)}
+        <details className="ma-notas"><summary>Cómo se calcula y qué tener en cuenta</summary><ul>{notas.map((n) => <li key={n}>{n}</li>)}</ul></details>
       </div>
       {cierre && <Cierre />}
     </div>

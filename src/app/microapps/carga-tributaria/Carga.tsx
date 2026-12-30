@@ -9,11 +9,11 @@ type Id = keyof Impuestos;
 const NOMBRES: Record<Id, string> = { iva: 'IVA', ingresosBrutos: 'Ingresos Brutos', tasaMunicipal: 'Tasa municipal', cargasSociales: 'Cargas sociales', ganancias: 'Ganancias' };
 const ORDEN = Object.keys(NOMBRES) as Id[];
 
-function Item({ nombre, activo, cambiar, children }: { nombre: string; activo: boolean; cambiar: (v: boolean) => void; children: ReactNode }) {
+function Item({ nombre, activo, cambiar, children, varios = false }: { varios?: boolean; nombre: string; activo: boolean; cambiar: (v: boolean) => void; children: ReactNode }) {
   return (
     <div className="ma-item">
       <label><input type="checkbox" checked={activo} onChange={(e) => cambiar(e.target.checked)} />{nombre}</label>
-      {activo && <div>{children}</div>}
+      {activo && <div className={varios ? 'ma-varios' : 'ma-uno'}>{children}</div>}
     </div>
   );
 }
@@ -51,9 +51,9 @@ export default function Carga() {
           </Item>
           <Item {...item('ingresosBrutos')}><Porcentaje titulo="Alícuota" ayuda="Depende de tu provincia y actividad." valor={tasas.ingresosBrutos} cambiar={tasa('ingresosBrutos')} /></Item>
           <Item {...item('tasaMunicipal')}><Porcentaje titulo="Alícuota" ayuda="Seguridad e higiene, según tu municipio. En CABA no se paga." valor={tasas.tasaMunicipal} cambiar={tasa('tasaMunicipal')} /></Item>
-          <Item {...item('cargasSociales')}>
+          <Item {...item('cargasSociales')} varios>
             <Importe titulo="Sueldos brutos" ayuda="Los que corresponden a esa venta o a ese mes." texto={sueldos} cambiar={setSueldos} />
-            <Porcentaje titulo="Cargas de la empresa" valor={tasas.cargasSociales} cambiar={tasa('cargasSociales')} />
+            <Porcentaje titulo="Cargas" valor={tasas.cargasSociales} cambiar={tasa('cargasSociales')} />
           </Item>
           <Item {...item('ganancias')}><Porcentaje titulo="Alícuota" ayuda="Sociedades: 25 %, 30 % o 35 % según la ganancia del año. Personas: de 5 % a 35 %." valor={tasas.ganancias} cambiar={tasa('ganancias')} /></Item>
         </fieldset>
