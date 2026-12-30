@@ -10,7 +10,7 @@ export default function Pagina() {
       <section className="inst-titulo">
         <div className="inst-ancho">
           <p className="inst-eyebrow">{MICROAPPS.nombre}</p>
-          <h1>{MICROAPPS.titulo}</h1>
+          <h1>{MICROAPPS.titulo}<span aria-hidden="true">*</span></h1>
           <p>{MICROAPPS.bajada}</p>
         </div>
       </section>

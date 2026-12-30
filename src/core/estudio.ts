@@ -251,7 +251,7 @@ export const MICROAPPS = {
   titulo: 'Cálculos rápidos para tu empresa',
   bajada: 'Elegí una, cargá tus números y mirá el resultado al instante. Son gratis, sin registro, y tus datos no salen de tu navegador.',
   /** Va debajo del título de cada MicroApp (pedido de Mai). */
-  aviso: 'Los cálculos son orientativos y bajo ningún punto de vista reemplazan el asesoramiento profesional.',
+  aviso: 'Las MicroApps no sustituyen de ninguna manera el asesoramiento personal. Los cálculos son aproximados y de referencia.',
   consulta: '¿Querés revisarlo con un contador?',
   /** Invitación al final del diagnóstico de ventas reales. */
   diagnosticoVentas: {

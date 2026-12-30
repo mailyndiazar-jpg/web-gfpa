@@ -18,7 +18,7 @@ export const IconoApp = ({ id }: { id: IdMicroApp }) => (
 export const Cierre = ({ aviso = false }: { aviso?: boolean }) => (
   <div className="inst-ancho ma-cierre">
     <p><b>{MICROAPPS.consulta}</b><Link className="btn" href="/contacto">Consultanos</Link></p>
-    {aviso && <small>{MICROAPPS.aviso}</small>}
+    {aviso && <small>* {MICROAPPS.aviso}</small>}
   </div>
 );
 
@@ -29,8 +29,8 @@ export default function Marco({ id, notas, avisos = [], children, cierre = true 
     <div className="inst ma">
       <Menu id={id} />
       <div className="inst-ancho ma-app" data-drp-evitar>
-        <h1>{app.pregunta}</h1>
-        <div className="ma-cabeza"><p className="ma-aviso">{MICROAPPS.aviso}</p><p>{app.texto}</p></div>
+        <h1>{app.pregunta}<span aria-hidden="true">*</span></h1>
+        <div className="ma-cabeza"><p className="ma-aviso">* {MICROAPPS.aviso}</p><p>{app.texto}</p></div>
         {children}
         {avisos.map((a) => <p key={a} className="ma-respaldo">{a}</p>)}
         <details className="ma-notas"><summary>Cómo se calcula y qué tener en cuenta</summary><ul>{notas.map((n) => <li key={n}>{n}</li>)}</ul></details>
