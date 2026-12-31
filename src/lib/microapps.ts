@@ -30,7 +30,7 @@ export async function ipcPublicado(): Promise<{ ipc: Ipc; respaldo: boolean }> {
     const oficiales = new Set(Array.isArray(filas) ? filas.map(([f]) => String(f).slice(0, 7)) : []);
     for (const x of variaciones as { fecha?: string; valor?: number }[]) {
       const mes = String(x.fecha).slice(0, 7);
-      if (oficiales.has(mes) || typeof x.valor !== 'number') continue;
+      if (oficiales.has(mes) || mes in IPC_RESPALDO || typeof x.valor !== 'number') continue;
       const previo = [...mapa.keys()].find((m) => mesSiguiente(m) === mes);
       if (previo) mapa.set(mes, mapa.get(previo)! * (1 + x.valor / 100));
     }

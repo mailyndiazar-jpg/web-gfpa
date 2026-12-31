@@ -194,6 +194,9 @@ export function costoSalarial(p: { neto: number; pyme: boolean; art?: number; si
   return { bruto, aportes, sindicato: bruto * sindicato, contribuciones, obraSocial, art: artTotal, seguroVida: S.seguroVida, mensual, aguinaldo, total, anual: total * 12, porPeso: p.neto > 0 ? total / p.neto : 0 };
 }
 
+/** Sueldo en mano desde el que una persona soltera y sin cargas de familia puede tener retención de Ganancias (13 sueldos al año). */
+export const NETO_CON_GANANCIAS = (GANANCIAS_PERSONAS.gananciaNoImponible + GANANCIAS_PERSONAS.deduccionEspecialEmpleado) / 13;
+
 export const tasasIniciales = (t: Omit<Tasas, 'arca'>): Tasas => ({ ...t, arca: ARCA.tasaMensual });
 
 /* ---------- 5. Carga tributaria ---------- */
@@ -226,6 +229,9 @@ export function cargaTributaria(p: { venta: number; costos: number; sueldos: num
 export type Actividad = 'servicios' | 'bienes';
 export const TOPE_MONOTRIBUTO = MONOTRIBUTO.categorias[MONOTRIBUTO.categorias.length - 1].tope / 12;
 
+/** Compras y gastos por mes desde los que se queda afuera del monotributo. */
+export const limiteComprasMonotributo = (a: Actividad) => TOPE_MONOTRIBUTO * MONOTRIBUTO.limiteCompras[a];
+
 /** Ganancias de una persona, por año, sobre la ganancia neta antes de las deducciones personales (sin cargas de familia). */
 export function gananciasPersona(neta: number): number {
   const G = GANANCIAS_PERSONAS;
@@ -252,15 +258,20 @@ function cruce(a: number, b: number, cumple: (x: number) => boolean) {
 
 /** Costos de los dos regímenes y puntos de equilibrio, por mes. */
 export function compararRegimenes(facturacion: number, compras: number, actividad: Actividad) {
-  const categoria = categoriaMonotributo(facturacion);
+  const limiteCompras = limiteComprasMonotributo(actividad);
+  const excluido = facturacion > TOPE_MONOTRIBUTO ? ('facturacion' as const) : compras >= limiteCompras ? ('compras' as const) : null;
+  const categoria = excluido ? null : categoriaMonotributo(facturacion);
   const monotributo = categoria?.[actividad] ?? null;
   const inscripto = costoInscripto(facturacion, compras);
   const proporcion = facturacion > 0 ? Math.min(1, compras / facturacion) : 0;
   // Dentro de cada categoría la cuota es fija y el costo como inscripto crece: gana el inscripto desde el inicio del tramo hasta el cruce.
+  // Con esa proporción de compras, el límite de compras puede llegar antes que el tope de facturación.
+  const tope = proporcion > 0 ? Math.min(TOPE_MONOTRIBUTO, limiteCompras / proporcion) : TOPE_MONOTRIBUTO;
   const tramos: { desde: number; hasta: number }[] = [];
   let desde = 0;
   for (const c of MONOTRIBUTO.categorias) {
-    const hasta = c.tope / 12;
+    if (desde >= tope) break;
+    const hasta = Math.min(tope, c.tope / 12);
     const gana = (f: number) => costoInscripto(f, f * proporcion).total <= c[actividad];
     if (gana(desde)) {
       const fin = gana(hasta) ? hasta : cruce(desde, hasta, gana);
@@ -272,6 +283,6 @@ export function compararRegimenes(facturacion: number, compras: number, activida
   // Compras desde las que conviene ser inscripto, con la misma facturación. null: ni con compras iguales a la facturación.
   const pierde = (c: number) => monotributo !== null && costoInscripto(facturacion, c).total > monotributo;
   const comprasEquilibrio = monotributo === null || pierde(facturacion) ? null : !pierde(0) ? 0 : cruce(0, facturacion, pierde);
-  return { categoria, monotributo, inscripto, proporcion, tramos, comprasEquilibrio };
+  return { categoria, excluido, limiteCompras, tope, monotributo, inscripto, proporcion, tramos, comprasEquilibrio };
 }
 export type Comparacion = ReturnType<typeof compararRegimenes>;

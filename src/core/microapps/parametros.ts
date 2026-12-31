@@ -7,13 +7,15 @@
 /** ARCA: interés resarcitorio y tasa de financiación de los planes de pago (los dos están en 2,75 % mensual). */
 export const ARCA = {
   tasaMensual: 0.0275,
-  vigencia: 'Resolución 823/2025 del Ministerio de Economía; plan permanente RG 5321/2023. Revisado el 30/12/2026.',
+  vigencia: 'Resolución 823/2025 del Ministerio de Economía; plan permanente RG 5321/2023 (anexo según RG 5776/2025). Revisado el 31/12/2026.',
   cuotas: [3, 6, 8, 12],
+  /** Importe mínimo de cada cuota (RG 5321, art. 9). */
+  cuotaMinima: 50_000,
 };
 
 /** Régimen general de retención de Ganancias, RG 830, Anexo VIII (texto según RG 5740/2025). */
 export const RG830 = {
-  vigencia: 'RG 830, Anexo VIII (texto según RG 5740/2025). Revisado el 30/12/2026.',
+  vigencia: 'RG 830, Anexo VIII (texto según RG 5740/2025). Revisado el 31/12/2026.',
   /** Por debajo de este importe no se practica la retención. */
   retencionMinima: 240,
   conceptos: {
@@ -25,11 +27,11 @@ export const RG830 = {
 
 /** Costo laboral: aportes, contribuciones y sumas fijas por trabajador. */
 export const SUELDOS = {
-  vigencia: 'Ley 27.541, Ley 23.660 y Resolución ANSES 327/2026. Valores de diciembre de 2026.',
+  vigencia: 'Ley 27.541, Ley 23.660, Resolución ANSES 347/2026 y Disposición SRT 12/2026. Tope de aportes de enero de 2027. Revisado el 31/12/2026.',
   /** Aportes del trabajador: jubilación 11 % + PAMI 3 % + obra social 3 %. */
   aportes: 0.17,
   /** Tope de la base para los aportes del trabajador (las contribuciones del empleador no tienen tope). */
-  topeAportes: 4_967_183.95,
+  topeAportes: 5_042_685.15,
   contribucionPyme: 0.18,
   contribucionGrande: 0.204,
   obraSocial: 0.06,
@@ -38,19 +40,20 @@ export const SUELDOS = {
   /** Alícuota de ART de referencia: depende de la actividad y del contrato. */
   art: 0.03,
   /** Suma fija de ART (Fondo Fiduciario de Enfermedades Profesionales) y seguro de vida obligatorio, por mes. */
-  artFijo: 2_010,
+  artFijo: 2_063,
   seguroVida: 424.62,
 };
 
 /** Impuestos sobre la venta (Carga tributaria). Lo que depende de la jurisdicción o de la actividad es una referencia que se puede cambiar en pantalla. */
 export const CARGA = {
-  vigencia: 'IVA: Ley 23.349. Ingresos Brutos: leyes tarifarias 2026 de CABA (3 % para comercio y servicios de menor facturación) y Provincia de Buenos Aires (2,5 % a 4,5 %). Ganancias de sociedades: Ley 27.630. Revisado el 30/12/2026.',
+  vigencia: 'IVA: Ley 23.349. Ingresos Brutos: en CABA, comercio y servicios en general pagan 3 %, o 5 % si superan el tope de facturación (Ley Impositiva 2027, Ley 7020); en Provincia de Buenos Aires, en general, 2,5 % a 5 % según la actividad y la facturación (Ley Impositiva 2026). Ganancias de sociedades: Ley 27.630. Revisado el 31/12/2026.',
   iva: 0.21,
   ivaReducido: 0.105,
   ingresosBrutos: 0.03,
   tasaMunicipal: 0.005,
-  /** Primer tramo de la escala de sociedades (sigue 30 % y 35 %). */
+  /** Primer tramo de la escala de sociedades (sigue 30 % y 35 %), y hasta qué ganancia anual llega. Ejercicios que empiezan en 2027; cambia en enero. */
   ganancias: 0.25,
+  gananciasPrimerTramo: 177_751_748.19,
 };
 
 /** Monotributo: cuota mensual total (impuesto integrado + jubilación + obra social) y tope de facturación anual. Cambia en febrero y agosto. */
@@ -58,6 +61,8 @@ export const MONOTRIBUTO = {
   vigencia: 'categorías de ARCA vigentes desde el 1/8/2026',
   /** Por encima de este precio por unidad, quien vende bienes queda fuera del régimen. */
   precioUnitario: 716_840.77,
+  /** Compras y gastos de 12 meses que dejan afuera del régimen, como parte del tope de la categoría K (Ley 24.977, art. 20). */
+  limiteCompras: { servicios: 0.4, bienes: 0.8 },
   categorias: [
     { letra: 'A', tope: 12_009_410.45, servicios: 49_527.18, bienes: 49_527.18 },
     { letra: 'B', tope: 17_595_182.74, servicios: 56_379.08, bienes: 56_379.08 },
@@ -81,6 +86,8 @@ export const GANANCIAS_PERSONAS = {
   vigencia: 'escala y deducciones de Ganancias de julio a diciembre de 2026',
   gananciaNoImponible: 6_019_671.36,
   deduccionEspecial: 21_068_849.78,
+  /** La de empleados en relación de dependencia (art. 30, inc. c, ap. 2). */
+  deduccionEspecialEmpleado: 28_894_422.56,
   /** Desde qué ganancia se aplica cada alícuota. */
   escala: [
     { desde: 0, alicuota: 0.05 }, { desde: 2_336_953.69, alicuota: 0.09 }, { desde: 4_673_907.36, alicuota: 0.12 },
@@ -89,11 +96,11 @@ export const GANANCIAS_PERSONAS = {
   ],
 };
 
-/** IPC nivel general nacional (INDEC, base dic. 2016 = 100). Noviembre: octubre actualizado por la variación mensual publicada. */
+/** IPC nivel general nacional (INDEC, base dic. 2016 = 100). Tiene prioridad sobre el cálculo con la variación mensual, que viene redondeada. */
 export const IPC_RESPALDO: Record<string, number> = {
   '2025-09': 9384.0922, '2025-10': 9603.8623, '2025-11': 9841.3581, '2025-12': 10121.3715, '2026-01': 10413.0309, '2026-02': 10714.6255,
   '2026-03': 11077.0608, '2026-04': 11363.0904, '2026-05': 11607.3937, '2026-06': 11826.4103, '2026-07': 12076.3937, '2026-08': 12276.766,
-  '2026-09': 12514.1508, '2026-10': 12785.9321, '2026-11': 12977.7211,
+  '2026-09': 12514.1508, '2026-10': 12785.9321, '2026-11': 12980.68,
 };
 
 /** Tasas por si una fuente no responde, y de cuándo son. Plazo fijo: Banco Nación, canal electrónico para empresas, 60 a 89 días. */

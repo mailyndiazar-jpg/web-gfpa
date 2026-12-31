@@ -55,7 +55,7 @@ export default function Carga() {
             <Importe titulo="Sueldos brutos" ayuda="Los que corresponden a esa venta o a ese mes." texto={sueldos} cambiar={setSueldos} />
             <Porcentaje titulo="Cargas" valor={tasas.cargasSociales} cambiar={tasa('cargasSociales')} />
           </Item>
-          <Item {...item('ganancias')}><Porcentaje titulo="Alícuota" ayuda="Sociedades: 25 %, 30 % o 35 % según la ganancia del año. Personas: de 5 % a 35 %." valor={tasas.ganancias} cambiar={tasa('ganancias')} /></Item>
+          <Item {...item('ganancias')}><Porcentaje titulo="Alícuota" ayuda={`Sociedades: 25 % hasta ${plata(CARGA.gananciasPrimerTramo)} de ganancia por año; después, 30 % y 35 % sobre lo que exceda. Personas: de 5 % a 35 %.`} valor={tasas.ganancias} cambiar={tasa('ganancias')} /></Item>
         </fieldset>
         {!v && <Ejemplo usar={() => { setVenta('1.000.000'); setCostos('500.000'); }} />}
       </div>

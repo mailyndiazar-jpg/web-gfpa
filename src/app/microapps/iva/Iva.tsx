@@ -29,7 +29,8 @@ export default function Iva({ iniciales }: { iniciales: Tasas }) {
         <Importe titulo="IVA a pagar" texto={texto} cambiar={setTexto} />
         <Opciones titulo="¿Tu empresa tiene IVA diferido?" nombre="diferido" valor={diferido} cambiar={setDiferido} opciones={[{ v: 'si', texto: 'Sí' }, { v: 'no', texto: 'No' }]}
           ayuda="Es para micro y pequeñas empresas con Certificado MiPyME vigente: el IVA se paga dos meses después, sin intereses." />
-        <Opciones titulo="Cuotas si lo financiás con ARCA" nombre="cuotas" valor={cuotas} cambiar={setCuotas} opciones={ARCA.cuotas.map((c) => ({ v: String(c), texto: String(c) }))} />
+        <Opciones titulo="Cuotas si lo financiás con ARCA" nombre="cuotas" valor={cuotas} cambiar={setCuotas} opciones={ARCA.cuotas.map((c) => ({ v: String(c), texto: String(c) }))}
+          ayuda="Micro y pequeñas: hasta 12 u 8 cuotas, según tu perfil en ARCA. Medianas y grandes: hasta 8 o 6, con un pago a cuenta de 5 % a 15 %." />
         <details>
           <summary>Ver y cambiar las tasas</summary>
           <div className="ma-ajustes">
@@ -62,6 +63,8 @@ export default function Iva({ iniciales }: { iniciales: Tasas }) {
             {diferido === 'si' && pesos.gana > 0 && <p className="ma-conclusion"><b>Conviene invertirlo hasta el vencimiento diferido.</b> En {pesos.inv === 'fima' ? 'FIMA' : 'plazo fijo'} ganás {plata(pesos.gana)} y después pagás el IVA sin recargo.</p>}
             <h2>{diferido === 'si' ? `Si después lo financiás en ${n} cuotas con ARCA` : `Si lo financiás en ${n} cuotas con ARCA`}</h2>
             <p className="ma-bajo">{diferido === 'si' && 'Cuenta desde el vencimiento diferido. '}Pagás {n} cuotas de <b>{plata(r.cuota)}</b>. En total, {plata(r.interesPlan)} de intereses.</p>
+            {diferido === 'no' && <p className="ma-alerta">Las medianas tramo 2 y las grandes recién pueden poner el IVA en un plan desde el tercer mes posterior al vencimiento. Hasta entonces se suman intereses, que esta cuenta no incluye.</p>}
+            {r.cuota < ARCA.cuotaMinima && <p className="ma-alerta">ARCA no acepta cuotas de menos de {plata(ARCA.cuotaMinima)}: con este monto tenés que elegir menos cuotas.</p>}
             <div className="ma-scroll">
               <table>
                 <thead><tr><th>Opción</th><th className="num">Tasa anual</th><th className="num">Resultado de invertir el IVA y pagar las cuotas</th></tr></thead>
