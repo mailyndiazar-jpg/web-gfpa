@@ -65,7 +65,7 @@ export default function Iva({ iniciales }: { iniciales: Tasas }) {
             <p className="ma-bajo">{diferido === 'si' && 'Cuenta desde el vencimiento diferido. '}Pagás {n} cuotas de <b>{plata(r.cuota)}</b>. En total, {plata(r.interesPlan)} de intereses.</p>
             {diferido === 'no' && <p className="ma-alerta">Las medianas tramo 2 y las grandes recién pueden poner el IVA en un plan desde el tercer mes posterior al vencimiento. Hasta entonces se suman intereses, que esta cuenta no incluye.</p>}
             {r.cuota < ARCA.cuotaMinima && <p className="ma-alerta">ARCA no acepta cuotas de menos de {plata(ARCA.cuotaMinima)}: con este monto tenés que elegir menos cuotas.</p>}
-            <div className="ma-scroll">
+            <div className="ma-scroll" style={{ marginTop: 10 }}>
               <table>
                 <thead><tr><th>Opción</th><th className="num">Tasa anual</th><th className="num">Resultado de invertir el IVA y pagar las cuotas</th></tr></thead>
                 <tbody>
