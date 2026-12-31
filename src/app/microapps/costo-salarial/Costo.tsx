@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { SUELDOS } from '@/core/microapps/parametros';
-import { costoSalarial } from '@/core/microapps/calculos';
+import { costoSalarial, NETO_CON_GANANCIAS } from '@/core/microapps/calculos';
 import { plata, porciento, valorCampo } from '@/core/microapps/numeros';
 import { Ejemplo, Importe, Opciones, Porcentaje, Vacio } from '../Campos';
 
@@ -51,6 +51,7 @@ export default function Costo() {
                 <tr className="ma-fila-total"><th scope="row">Costo mensual total</th><td className="num">{plata(r.total)}</td></tr>
               </tbody></table>
             </div>
+            {neto >= NETO_CON_GANANCIAS && <p className="ma-alerta">Desde unos {plata(Math.floor(NETO_CON_GANANCIAS / 1e5) * 1e5)} en mano, a la persona le pueden retener Ganancias según sus cargas de familia y deducciones. En ese caso el bruto y el costo son más altos que los que ves acá.</p>}
           </>
         )}
       </div>

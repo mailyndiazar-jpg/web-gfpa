@@ -17,9 +17,13 @@ export default function Curvas({ r, facturacion, actividad }: { r: Comparacion; 
   const px = (f: number) => X + (f / tope) * ANCHO;
   const py = (v: number) => Y + ALTO * (1 - v / ejes[ejes.length - 1]);
   const linea = Array.from({ length: PASOS + 1 }, (_, i) => (tope * i) / PASOS).map((f) => `${px(f)},${py(ri(f))}`).join(' ');
-  const escalones = MONOTRIBUTO.categorias.flatMap((c, i, l) => [`${px(i ? l[i - 1].tope / 12 : 0)},${py(c[actividad])}`, `${px(c.tope / 12)},${py(c[actividad])}`]).join(' ');
+  // Se corta donde las compras dejan afuera del régimen.
+  const escalones = MONOTRIBUTO.categorias.flatMap((c, i, l) => {
+    const desde = i ? l[i - 1].tope / 12 : 0;
+    return desde >= r.tope ? [] : [`${px(desde)},${py(c[actividad])}`, `${px(Math.min(r.tope, c.tope / 12))},${py(c[actividad])}`];
+  }).join(' ');
   const x = activo === null ? 0 : px(activo);
-  const cat = activo === null ? null : categoriaMonotributo(activo);
+  const cat = activo === null || activo >= r.tope ? null : categoriaMonotributo(activo);
   const mover = (d: number) => setActivo((a) => Math.min(tope, Math.max(tope / PASOS, (a ?? facturacion) + (d * tope) / PASOS)));
   return (
     <>
@@ -37,14 +41,14 @@ export default function Curvas({ r, facturacion, actividad }: { r: Comparacion; 
           {facturacion <= tope && <><line x1={px(facturacion)} x2={px(facturacion)} y1={Y} y2={Y + ALTO} stroke="#5b6475" strokeWidth="1.5" strokeDasharray="6 4" /><text x={px(facturacion) + (facturacion > tope / 2 ? -7 : 7)} y={Y + 11} textAnchor={facturacion > tope / 2 ? 'end' : 'start'}>Tu facturación</text></>}
           <polyline points={escalones} fill="none" stroke={COLOR.nominal} strokeWidth="2.5" strokeLinejoin="round" />
           <polyline points={linea} fill="none" stroke={COLOR.real} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-          {cat && activo !== null && (
-            <><line x1={x} x2={x} y1={Y} y2={Y + ALTO} stroke="#8a96a8" /><circle cx={x} cy={py(cat[actividad])} r="5" fill={COLOR.nominal} stroke="#fff" strokeWidth="2" /><circle cx={x} cy={py(ri(activo))} r="5" fill={COLOR.real} stroke="#fff" strokeWidth="2" /></>
+          {activo !== null && (
+            <><line x1={x} x2={x} y1={Y} y2={Y + ALTO} stroke="#8a96a8" />{cat && <circle cx={x} cy={py(cat[actividad])} r="5" fill={COLOR.nominal} stroke="#fff" strokeWidth="2" />}<circle cx={x} cy={py(ri(activo))} r="5" fill={COLOR.real} stroke="#fff" strokeWidth="2" /></>
           )}
         </svg>
-        {cat && activo !== null && (
+        {activo !== null && (
           <div className="ma-globo" style={x > W / 2 ? { right: `${((W - x) / W) * 100 + 3}%` } : { left: `${(x / W) * 100 + 3}%` }}>
             Facturando {plata(activo)}
-            <div className="nominal"><b>{plata(cat[actividad])}</b> monotributo {cat.letra}</div><div><b>{plata(ri(activo))}</b> inscripto</div>
+            {cat ? <div className="nominal"><b>{plata(cat[actividad])}</b> monotributo {cat.letra}</div> : <div className="nominal">Fuera del monotributo por compras</div>}<div><b>{plata(ri(activo))}</b> inscripto</div>
           </div>
         )}
       </div>

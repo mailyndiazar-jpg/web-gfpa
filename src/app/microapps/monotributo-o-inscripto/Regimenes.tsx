@@ -7,12 +7,14 @@ import { Ejemplo, Importe, Opciones, Vacio } from '../Campos';
 import Curvas from './Curvas';
 
 /** En qué facturaciones conviene ser inscripto, con la misma proporción de compras. */
-function equilibrio({ tramos, proporcion }: Comparacion): string {
+function equilibrio({ tramos, proporcion, tope }: Comparacion): string {
   const base = proporcion > 0 ? `si tus compras siguen siendo el ${porciento(proporcion, 0)} de lo que facturás` : 'sin compras con IVA';
-  if (!tramos.length) return `${base}, el monotributo cuesta menos en todas las categorías. El límite es su tope: ${plata(TOPE_MONOTRIBUTO)} por mes.`;
-  const textos = tramos.map((t) => (t.hasta >= TOPE_MONOTRIBUTO - 1 ? `desde ${plata(t.desde)}` : `entre ${plata(t.desde)} y ${plata(t.hasta)}`));
+  const porCompras = tope < TOPE_MONOTRIBUTO;
+  const limite = porCompras ? ` Desde ${plata(tope)} por mes, esas compras te dejan afuera del monotributo.` : '';
+  if (!tramos.length) return porCompras ? `${base}, el monotributo cuesta menos mientras puedas estar en él.${limite}` : `${base}, el monotributo cuesta menos en todas las categorías. El límite es su tope: ${plata(TOPE_MONOTRIBUTO)} por mes.`;
+  const textos = tramos.map((t) => (t.hasta >= tope - 1 ? `desde ${plata(t.desde)}` : `entre ${plata(t.desde)} y ${plata(t.hasta)}`));
   const lista = textos.length > 1 ? `${textos.slice(0, -1).join(', ')} y ${textos[textos.length - 1]}` : textos[0];
-  return `${base}, ser Responsable Inscripto cuesta menos facturando ${lista} por mes.`;
+  return `${base}, ser Responsable Inscripto cuesta menos facturando ${lista} por mes.${limite}`;
 }
 
 export default function Regimenes() {
@@ -37,7 +39,7 @@ export default function Regimenes() {
           <>
             <div className="ma-total">
               {r.monotributo === null ? (
-                <><span>Superás el tope del monotributo</span><b>Responsable Inscripto</b><p>El tope es de {plata(TOPE_MONOTRIBUTO)} por mes en promedio. Como inscripto pagarías cerca de {plata(r.inscripto.total)} por mes.</p></>
+                <><span>{r.excluido === 'compras' ? 'Tus compras superan el límite del monotributo' : 'Superás el tope del monotributo'}</span><b>Responsable Inscripto</b><p>{r.excluido === 'compras' ? <>Si {actividad === 'servicios' ? 'prestás servicios' : 'vendés productos'}, las compras y gastos tienen que ser menores a {plata(r.limiteCompras)} por mes en promedio.</> : <>El tope es de {plata(TOPE_MONOTRIBUTO)} por mes en promedio.</>} Como inscripto pagarías cerca de {plata(r.inscripto.total)} por mes.</p></>
               ) : (
                 <><span>Con estos números, pagás menos como</span><b>{dif >= 0 ? 'Monotributista' : 'Responsable Inscripto'}</b><p>La diferencia es de {plata(Math.abs(dif))} por mes, {plata(Math.abs(dif) * 12)} en el año.</p></>
               )}
@@ -65,7 +67,7 @@ export default function Regimenes() {
           <div>
             <h2>Punto de equilibrio</h2>
             {r.monotributo !== null && (
-              <p><b>Por compras:</b> {compraEq === null ? 'con esta facturación, el monotributo cuesta menos aunque tengas muchas compras.' : compraEq === 0 ? 'con esta facturación, ser Responsable Inscripto cuesta menos aun sin compras.' : <>con esta facturación, los dos regímenes cuestan lo mismo si comprás <b>{plata(compraEq)}</b> por mes ({porciento(compraEq / f, 0)} de lo que facturás). Con más compras conviene ser inscripto.</>}</p>
+              <p><b>Por compras:</b> {compraEq !== null && compraEq >= r.limiteCompras ? <>con esta facturación, el monotributo cuesta menos, pero si comprás {plata(r.limiteCompras)} o más por mes quedás afuera del régimen.</> : compraEq === null ? 'con esta facturación, el monotributo cuesta menos aunque tengas muchas compras.' : compraEq === 0 ? 'con esta facturación, ser Responsable Inscripto cuesta menos aun sin compras.' : <>con esta facturación, los dos regímenes cuestan lo mismo si comprás <b>{plata(compraEq)}</b> por mes ({porciento(compraEq / f, 0)} de lo que facturás). Con más compras conviene ser inscripto.</>}</p>
             )}
             <p><b>Por facturación:</b> {equilibrio(r)}</p>
           </div>

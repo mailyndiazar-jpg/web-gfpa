@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { RG830 } from '@/core/microapps/parametros';
-import { retencionRg830, type Concepto, type Condicion } from '@/core/microapps/calculos';
+import { retencionRg830, TOPE_MONOTRIBUTO, type Concepto, type Condicion } from '@/core/microapps/calculos';
 import { plata, porciento, valorCampo } from '@/core/microapps/numeros';
 import { Ejemplo, Importe, Opciones, Vacio } from '../Campos';
 
@@ -56,10 +56,10 @@ export default function Retencion() {
               <span>{r.retencion ? 'Retención de Ganancias a practicar' : 'No corresponde retener'}</span>
               <b>{plata(r.retencion, 2)}</b>
               <p>
-                {r.retencion > 0 && <>Le pagás al proveedor {plata(total - r.retencion, 2)}.</>}
+                {r.retencion > 0 && <>Le pagás al proveedor {plata(total - r.retencion, 2)}, si no corresponden otras retenciones.</>}
                 {r.motivo === 'minimo' && <>El monto no supera el mínimo no sujeto a retención de {plata(r.minimo)}.</>}
                 {r.motivo === 'piso' && <>El cálculo da {plata(r.calculada, 2)}, menos que la retención mínima de {plata(condicion === 'inscripto' ? RG830.retencionMinima : c.retencionMinimaNoInscripto)}.</>}
-                {r.motivo === 'monotributo' && <>Los monotributistas están, en principio, fuera de este régimen. Pedile la constancia y controlá que tus pagos del último año no superen los límites del monotributo.</>}
+                {r.motivo === 'monotributo' && <>Los monotributistas están fuera de este régimen. Pedile la constancia y controlá cuánto le pagaste en los últimos 12 meses: si pasa el tope máximo del monotributo ({plata(TOPE_MONOTRIBUTO * 12)}), hay que retenerle 35 % de Ganancias y 21 % de IVA (RG 2616).</>}
               </p>
             </div>
             {r.motivo !== 'monotributo' && (
@@ -78,8 +78,8 @@ export default function Retencion() {
                 </div>
               </>
             )}
-            {concepto === 'alquileres' && r.motivo !== 'monotributo' && (
-              <p className="ma-alerta">Si el inmueble se alquila como vivienda única, familiar y permanente de quien lo habita, la renta está exenta de Ganancias desde 2026. Consultanos antes de retener.</p>
+            {concepto === 'alquileres' && r.motivo !== 'monotributo' && condicion !== 'sociedad' && (
+              <p className="ma-alerta">Si el dueño es una persona (no una sociedad) y el inmueble se alquila como vivienda única, familiar y permanente de quien lo habita, la renta está exenta de Ganancias desde 2026. Consultanos antes de retener.</p>
             )}
           </>
         )}
